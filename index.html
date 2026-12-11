@@ -1,64 +1,991 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Bikash Tamang</title>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" type="image/x-icon" href="B.ico" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-        <!-- Font Awesome icons (free version)-->
-        <script src="https://use.fontawesome.com/releases/v5.15.3/js/all.js" crossorigin="anonymous"></script>
-        <!-- Google fonts-->
-        <link href="http://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
-        <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css" />
-        <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet" type="text/css" />
-        <!-- Core theme CSS (includes Bootstrap)-->
-        <link href="styles.css" rel="stylesheet" />
-    </head>
-    <body id="page-top">
-        <!-- Masthead-->
-        <header class="masthead bg-primary text-white text-center">
-            <div class="container d-flex align-items-center flex-column">
-                <!-- Masthead Avatar Image-->
-                <img class="masthead-avatar mb-5" src="PSX_20201225_213925.jpg" alt="..." />
-                <!-- Masthead Heading-->
-                <h1 class="masthead-heading text-uppercase mb-0">Bikash Tamang</h1>
-                <!-- Masthead Subheading-->
-                <p class="masthead-subheading font-weight-light mb-0">BCA student</p>
-                
-                <div class="containerok">
-                    <div class="box"><a href="Calculator.html" class="anchor">Calculator </a></div>
-                    <div class="box"><a href="tictactoe.html" class="anchor">TicTacToe </a></div>
-                    <div class="box"><a href="OS_algorithm.html" class="anchor">Process Scheduling Algorithms-OS </a></div>
-                                                                
-                    <div class="box"><a href="https://bikash-tamang.com.np/" class="anchor"> My another website </a></div>
-                    <div class="box">Coming soon</div>
-                    
-                </div>
-<!--                 <a href="Calculator.html" class="anchor">CALCULATOR</a>
-                <a href="tictactoe.html" style="text-decoration:none;">TicTacToe</a>
-                
-                <a href="https://bikash-tamang.com.np/" class="anchor"> My another website </a> -->
-                 <nav>
-           
-                    <a href="https://www.youtube.com/channel/UCewt-gRp7ArzTTjIyVhI0ZA"><i class="fab fa-youtube"></i></a>
-                    <a href="https://www.facebook.com/becausetamang/"><i class="fab fa-facebook-f"></i></a>
-                    <a href="http://github.com/bikashtamang001"><i class="fab fa-github"></i></a>
-                    <a href="http://instagram.com/bikashtamang001"><i class="fab fa-instagram"></i></a>
-                </nav>
-              
-               
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bikash Tamang — MSc Data Science Student (London) · BCA Graduate · Python & ML Enthusiast. Explore projects, experiments, and links." />
+  <title>Bikash Tamang — Portfolio</title>
+
+  <!-- Preserved Favicon -->
+  <link rel="icon" type="image/x-icon" href="B.ico" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* ==========================================================================
+       Design Tokens & Custom Properties
+       ========================================================================== */
+    :root {
+      --bg-base: #090d16;
+      --bg-elevated: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --bg-card-hover: rgba(30, 41, 59, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-hover: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --glow-sky: rgba(56, 189, 248, 0.16);
+      --glow-indigo: rgba(129, 140, 248, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       Base & Background Grid
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-sky), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 15%, var(--glow-indigo), transparent 70%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       Layout Container & Top Navigation
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 13, 22, 0.75);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-sky);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: rgba(148, 163, 184, 0.08);
+    }
+
+    /* ==========================================================================
+       Hero Section
+       ========================================================================== */
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 4.5rem 0 3rem;
+      }
+      .hero-card {
+        padding: 2.75rem;
+        grid-template-columns: auto 1fr;
+        gap: 2.5rem;
+      }
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.06), transparent 45%, rgba(129, 140, 248, 0.06));
+      pointer-events: none;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      margin: 0 auto;
+      border-radius: var(--radius-full);
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent-sky), var(--accent-indigo));
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.25);
+    }
+
+    @media (min-width: 768px) {
+      .avatar-wrapper {
+        width: 148px;
+        height: 148px;
+        margin: 0;
+      }
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-elevated);
+      display: block;
+    }
+
+    .avatar-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      color: var(--accent-sky);
+      font-family: var(--font-mono);
+      font-size: 2.1rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.04em;
+    }
+
+    .avatar-wrapper.is-fallback .avatar-img {
+      display: none;
+    }
+
+    .avatar-wrapper.is-fallback .avatar-fallback {
+      display: flex;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: var(--radius-full);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--accent-emerald);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.85rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .hero-content {
+      position: relative;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-content {
+        text-align: left;
+      }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      background: linear-gradient(135deg, #ffffff 15%, #cbd5e1 65%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-role {
+      margin: 0.75rem 0 0;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 500;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .hero-role .mono-highlight {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--accent-sky);
+    }
+
+    .hero-summary {
+      margin: 0.85rem 0 0;
+      max-width: 62ch;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.2rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-sky), var(--accent-indigo));
+      color: #060b14;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+      box-shadow: 0 8px 24px -6px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 28px -6px rgba(56, 189, 248, 0.6);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: var(--radius-sm);
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       Projects & Links Section
+       ========================================================================== */
+    .section {
+      padding: 1.5rem 0 3.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .section-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-sky);
+      margin-bottom: 0.25rem;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 210px;
+      flex: 1 1 210px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.52rem 0.85rem 0.52rem 2.2rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      padding: 0.48rem 0.78rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .filter-btn.is-active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--accent-sky);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .projects-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.35rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth), background-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    .project-card:not(.is-coming-soon):hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    .project-card.is-coming-soon {
+      border-style: dashed;
+      background: rgba(15, 23, 42, 0.45);
+      opacity: 0.82;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent-sky);
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .project-card:nth-child(2) .card-icon {
+      background: rgba(129, 140, 248, 0.12);
+      border-color: rgba(129, 140, 248, 0.28);
+      color: var(--accent-indigo);
+    }
+
+    .project-card:nth-child(3) .card-icon {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.28);
+      color: var(--accent-emerald);
+    }
+
+    .project-card:nth-child(4) .card-icon {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.28);
+      color: #fbbf24;
+    }
+
+    .project-card.is-coming-soon .card-icon {
+      background: rgba(100, 116, 139, 0.14);
+      border-color: rgba(100, 116, 139, 0.25);
+      color: var(--text-muted);
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.24rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .project-card.is-coming-soon .card-tag {
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.09);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--accent-sky);
+      font-weight: 600;
+      transition: transform var(--transition-fast);
+    }
+
+    .project-card:not(.is-coming-soon):hover .card-action {
+      transform: translateX(3px);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       Social & Footer
+       ========================================================================== */
+    .social-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1.75rem;
+    }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+      color: #ffffff;
+    }
+
+    .footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .footer-inner {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand-mark" aria-label="Bikash Tamang Home">
+        <span class="brand-badge">BT</span>
+        <span>Bikash Tamang</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#connect" class="nav-link">Connect</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero / Profile Section -->
+    <section class="hero" aria-label="Introduction">
+      <div class="container">
+        <div class="hero-card">
+          <div id="avatarWrapper" class="avatar-wrapper">
+            <img
+              src="PSX_20201225_213925.jpg"
+              alt="Bikash Tamang"
+              class="avatar-img"
+              id="avatarImg"
+            />
+            <span class="avatar-fallback" aria-hidden="true">BT</span>
+          </div>
+
+          <div class="hero-content">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>London, UK · Data &amp; Software</span>
             </div>
-        </header>
-        <!-- Copyright Section-->
-        <div class="copyright py-4 text-center text-white">
-            <div class="container"><small>Copyright &copy; 2021 Bikash Tamang</small></div>
+
+            <h1 class="hero-title">Bikash Tamang</h1>
+
+            <p class="hero-role">
+              MSc Data Science Student (London) <span class="mono-highlight">·</span> BCA Graduate <span class="mono-highlight">·</span> Python &amp; ML Enthusiast
+            </p>
+
+            <p class="hero-summary">
+              Building practical web utilities, classic logic games, and computer science visualisations alongside data science and machine learning exploration.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#projects" class="btn-primary">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                <span>Explore Projects</span>
+              </a>
+              <a href="https://bikash-tamang.com.np/" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                <span>Main Website</span>
+              </a>
+            </div>
+          </div>
         </div>
-        <!-- Bootstrap core JS-->
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-        <!-- Core theme JS-->
-        <script src="scripts.js"></script>
-        <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script>
-    </body>
+      </div>
+    </section>
+
+    <!-- Projects & Links Section -->
+    <section id="projects" class="section" aria-label="Projects and Links">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Archive &amp; Workbench</div>
+            <h2 class="section-title">Projects &amp; Links</h2>
+          </div>
+
+          <div class="controls-bar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="projectSearch"
+                class="search-input"
+                placeholder="Filter projects..."
+                aria-label="Filter projects by keyword"
+              />
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter by category">
+              <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+              <button type="button" class="filter-btn" data-filter="web">Web Apps</button>
+              <button type="button" class="filter-btn" data-filter="cs">CS &amp; OS</button>
+              <button type="button" class="filter-btn" data-filter="link">Links</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="projectsGrid" class="projects-grid">
+          <!-- 1. Calculator -->
+          <a href="Calculator.html" class="project-card" data-category="web" data-title="Calculator">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
+                <span class="card-tag">Utility</span>
+              </div>
+              <h3 class="card-title">Calculator</h3>
+              <p class="card-desc">Interactive browser calculator for fast arithmetic and everyday calculations.</p>
+            </div>
+            <div class="card-footer">
+              <span>Calculator.html</span>
+              <span class="card-action">Open <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </div>
+          </a>
+
+          <!-- 2. TicTacToe -->
+          <a href="tictactoe.html" class="project-card" data-category="web" data-title="TicTacToe">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></span>
+                <span class="card-tag">Game</span>
+              </div>
+              <h3 class="card-title">TicTacToe</h3>
+              <p class="card-desc">Classic two-player grid strategy game with turn state and win detection.</p>
+            </div>
+            <div class="card-footer">
+              <span>tictactoe.html</span>
+              <span class="card-action">Play <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </div>
+          </a>
+
+          <!-- 3. Process Scheduling Algorithms - OS -->
+          <a href="OS_algorithm.html" class="project-card" data-category="cs" data-title="Process Scheduling Algorithms - OS">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-microchip" aria-hidden="true"></i></span>
+                <span class="card-tag">Operating Systems</span>
+              </div>
+              <h3 class="card-title">Process Scheduling Algorithms - OS</h3>
+              <p class="card-desc">Exploration and simulation of CPU scheduling algorithms from operating systems coursework.</p>
+            </div>
+            <div class="card-footer">
+              <span>OS_algorithm.html</span>
+              <span class="card-action">Inspect <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </div>
+          </a>
+
+          <!-- 4. My another website -->
+          <a href="https://bikash-tamang.com.np/" target="_blank" rel="noopener noreferrer" class="project-card" data-category="link" data-title="My another website">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+                <span class="card-tag">External Site</span>
+              </div>
+              <h3 class="card-title">My another website</h3>
+              <p class="card-desc">Visit bikash-tamang.com.np for additional profiles, notes, and updates.</p>
+            </div>
+            <div class="card-footer">
+              <span>bikash-tamang.com.np</span>
+              <span class="card-action">Visit <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
+            </div>
+          </a>
+
+          <!-- 5. Coming soon -->
+          <div class="project-card is-coming-soon" data-category="cs" data-title="Coming soon">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-code-branch" aria-hidden="true"></i></span>
+                <span class="card-tag">Coming soon</span>
+              </div>
+              <h3 class="card-title">Coming soon</h3>
+              <p class="card-desc">New Python, data science, and machine learning projects in progress.</p>
+            </div>
+            <div class="card-footer">
+              <span>In development</span>
+              <span>Stay tuned</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Links Section -->
+    <section id="connect" class="section" style="padding-top: 0; padding-bottom: 2.5rem;" aria-label="Social Links">
+      <div class="container">
+        <div class="social-strip">
+          <div>
+            <div class="section-kicker">Social Profiles</div>
+            <h2 class="section-title" style="font-size: 1.2rem;">Connect with Bikash</h2>
+          </div>
+
+          <div class="social-links">
+            <a href="https://www.youtube.com/channel/UCewt-gRp7ArzTTjIyVhI0ZA" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="YouTube">
+              <i class="fa-brands fa-youtube" style="color: #f87171;" aria-hidden="true"></i>
+              <span>YouTube</span>
+            </a>
+            <a href="https://www.facebook.com/becausetamang/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook">
+              <i class="fa-brands fa-facebook-f" style="color: #60a5fa;" aria-hidden="true"></i>
+              <span>Facebook</span>
+            </a>
+            <a href="http://github.com/bikashtamang001" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="GitHub">
+              <i class="fa-brands fa-github" style="color: #e2e8f0;" aria-hidden="true"></i>
+              <span>GitHub</span>
+            </a>
+            <a href="http://instagram.com/bikashtamang001" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">
+              <i class="fa-brands fa-instagram" style="color: #f472b6;" aria-hidden="true"></i>
+              <span>Instagram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <small>Copyright &copy; 2026 Bikash Tamang</small>
+      <small>MSc Data Science Student (London) &middot; BCA Graduate &middot; Python &amp; ML Enthusiast</small>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Avatar fallback handler if PSX_20201225_213925.jpg is unavailable
+      const avatarImg = document.getElementById('avatarImg');
+      const avatarWrapper = document.getElementById('avatarWrapper');
+
+      if (avatarImg && avatarWrapper) {
+        const showFallback = () => {
+          avatarWrapper.classList.add('is-fallback');
+        };
+        avatarImg.addEventListener('error', showFallback);
+        if (avatarImg.complete && avatarImg.naturalWidth === 0) {
+          showFallback();
+        }
+      }
+
+      // Project filtering by category and search input
+      const searchInput = document.getElementById('projectSearch');
+      const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+      const grid = document.getElementById('projectsGrid');
+      const cards = Array.from(grid.querySelectorAll('.project-card'));
+
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const category = card.getAttribute('data-category') || '';
+          const searchableText = (
+            (card.getAttribute('data-title') || '') + ' ' + card.textContent
+          ).toLowerCase();
+
+          const matchesCategory = activeFilter === 'all' || category === activeFilter;
+          const matchesSearch = !query || searchableText.includes(query);
+          const isVisible = matchesCategory && matchesSearch;
+
+          card.style.display = isVisible ? '' : 'none';
+          if (isVisible) visibleCount += 1;
+        });
+
+        let emptyEl = document.getElementById('emptyFilterState');
+        if (visibleCount === 0) {
+          if (!emptyEl) {
+            emptyEl = document.createElement('div');
+            emptyEl.id = 'emptyFilterState';
+            emptyEl.className = 'empty-state';
+            emptyEl.textContent = 'No matching projects or links found.';
+            grid.appendChild(emptyEl);
+          }
+        } else if (emptyEl) {
+          emptyEl.remove();
+        }
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+    })();
+  </script>
+</body>
 </html>
