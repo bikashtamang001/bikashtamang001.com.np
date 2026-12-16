@@ -564,6 +564,12 @@
       color: #fbbf24;
     }
 
+    .project-card:nth-child(5) .card-icon {
+      background: rgba(244, 114, 182, 0.12);
+      border-color: rgba(244, 114, 182, 0.28);
+      color: #f472b6;
+    }
+
     .project-card.is-coming-soon .card-icon {
       background: rgba(100, 116, 139, 0.14);
       border-color: rgba(100, 116, 139, 0.25);
@@ -746,7 +752,7 @@
             </p>
 
             <p class="hero-summary">
-              Building practical web utilities, classic logic games, and computer science visualisations alongside data science and machine learning exploration.
+              Building practical web utilities, social &amp; logic games, and computer science visualisations alongside data science and machine learning exploration.
             </p>
 
             <div class="hero-actions">
@@ -796,7 +802,7 @@
 
         <div id="projectsGrid" class="projects-grid">
           <!-- 1. Calculator -->
-          <a href="Calculator.html" class="project-card" data-category="web" data-title="Calculator">
+          <a href="Calculator" class="project-card" data-category="web" data-title="Calculator">
             <div>
               <div class="card-top">
                 <span class="card-icon"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
@@ -806,13 +812,13 @@
               <p class="card-desc">Interactive browser calculator for fast arithmetic and everyday calculations.</p>
             </div>
             <div class="card-footer">
-              <span>Calculator.html</span>
+              <span>/Calculator</span>
               <span class="card-action">Open <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
           </a>
 
           <!-- 2. TicTacToe -->
-          <a href="tictactoe.html" class="project-card" data-category="web" data-title="TicTacToe">
+          <a href="tictactoe" class="project-card" data-category="web" data-title="TicTacToe">
             <div>
               <div class="card-top">
                 <span class="card-icon"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></span>
@@ -822,13 +828,29 @@
               <p class="card-desc">Classic two-player grid strategy game with turn state and win detection.</p>
             </div>
             <div class="card-footer">
-              <span>tictactoe.html</span>
+              <span>/tictactoe</span>
               <span class="card-action">Play <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
           </a>
 
-          <!-- 3. Process Scheduling Algorithms - OS -->
-          <a href="OS_algorithm.html" class="project-card" data-category="cs" data-title="Process Scheduling Algorithms - OS">
+          <!-- 3. Impostor Game -->
+          <a href="impostor-game" class="project-card" data-category="web" data-title="Impostor Game">
+            <div>
+              <div class="card-top">
+                <span class="card-icon"><i class="fa-solid fa-user-secret" aria-hidden="true"></i></span>
+                <span class="card-tag">Party Game</span>
+              </div>
+              <h3 class="card-title">Impostor Game</h3>
+              <p class="card-desc">Pass-and-play social deduction game with private role cards, timer, voting, and scoreboard.</p>
+            </div>
+            <div class="card-footer">
+              <span>/impostor-game</span>
+              <span class="card-action">Play <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </div>
+          </a>
+
+          <!-- 4. Process Scheduling Algorithms - OS -->
+          <a href="OS_algorithm" class="project-card" data-category="cs" data-title="Process Scheduling Algorithms - OS">
             <div>
               <div class="card-top">
                 <span class="card-icon"><i class="fa-solid fa-microchip" aria-hidden="true"></i></span>
@@ -838,13 +860,13 @@
               <p class="card-desc">Exploration and simulation of CPU scheduling algorithms from operating systems coursework.</p>
             </div>
             <div class="card-footer">
-              <span>OS_algorithm.html</span>
+              <span>/OS_algorithm</span>
               <span class="card-action">Inspect <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
           </a>
 
-          <!-- 4. UK Driving Theory Quiz -->
-          <a href="quiz.html" class="project-card" data-category="web" data-title="UK Driving Theory Quiz">
+          <!-- 5. UK Driving Theory Quiz -->
+          <a href="quiz" class="project-card" data-category="web" data-title="UK Driving Theory Quiz">
             <div>
               <div class="card-top">
                 <span class="card-icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></span>
@@ -854,12 +876,12 @@
               <p class="card-desc">Practice UK Highway Code rules, road signs, and randomized theory test questions.</p>
             </div>
             <div class="card-footer">
-              <span>quiz.html</span>
+              <span>/quiz</span>
               <span class="card-action">Launch <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
           </a>
 
-          <!-- 5. My another website -->
+          <!-- 6. My another website -->
           <a href="https://bikash-tamang.com.np/" target="_blank" rel="noopener noreferrer" class="project-card" data-category="link" data-title="My another website">
             <div>
               <div class="card-top">
@@ -875,7 +897,7 @@
             </div>
           </a>
 
-          <!-- 5. Coming soon -->
+          <!-- 7. Coming soon -->
           <div class="project-card is-coming-soon" data-category="cs" data-title="Coming soon">
             <div>
               <div class="card-top">
