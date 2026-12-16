@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IMPOSTOR — Social Deduction Party Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#121216',
+              800: '#1c1c22',
+              700: '#272730',
+            },
+            accent: {
+              crimson: '#f43f5e',
+              emerald: '#10b981',
+              violet: '#8b5cf6',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* Subtle animated radial backdrop */
+    .bg-grid-glow {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(244, 63, 94, 0.08) 0%, transparent 45%);
+    }
+
+    /* Card 3D Flip Mechanics */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Screen Transitions */
+    .screen-fade {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Pulse ring for Impostor reveal */
+    @keyframes pulseCrimson {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+      50% { box-shadow: 0 0 32px 6px rgba(244, 63, 94, 0.25); }
+    }
+    .glow-crimson {
+      animation: pulseCrimson 2.5s infinite;
+    }
+
+    @keyframes pulseEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 32px 6px rgba(16, 185, 129, 0.2); }
+    }
+    .glow-emerald {
+      animation: pulseEmerald 2.5s infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121216;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272730;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-grid-glow flex flex-col items-center justify-between selection:bg-violet-500/30">
+
+  <!-- Top Navigation / Header Bar -->
+  <header class="w-full max-w-lg px-4 pt-5 pb-3 flex items-center justify-between z-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-violet-600 flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg font-black tracking-wider text-white leading-none">IMPOSTOR</h1>
+        <p id="header-subtitle" class="text-[11px] font-medium text-zinc-400 tracking-wide mt-0.5">PASS &amp; PLAY EDITION</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Scoreboard Quick Pill (Visible after Round 1) -->
+      <button id="btn-header-scores" onclick="openScoreModal()" class="hidden px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-800 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition active:scale-95">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+        <span>Scores</span>
+      </button>
+
+      <!-- How to Play Modal Button -->
+      <button onclick="toggleRulesModal(true)" aria-label="Rules" class="w-9 h-9 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-800 flex items-center justify-center text-zinc-300 transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Banner (Replaces alert()) -->
+  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-content" class="px-4 py-2.5 rounded-2xl bg-zinc-800/95 backdrop-blur-md border border-zinc-700 text-sm font-medium text-white shadow-2xl flex items-center gap-2">
+      <span id="toast-icon" class="w-2 h-2 rounded-full bg-rose-500"></span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="w-full max-w-lg flex-1 px-4 pb-8 flex flex-col justify-center">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: GAME SETUP                       -->
+    <!-- ========================================== -->
+    <section id="screen-setup" class="screen-fade space-y-5">
+      
+      <!-- Players Card -->
+      <div class="bg-surface-900/90 backdrop-blur-md border border-zinc-800/90 rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Players</h2>
+            <p class="text-xs text-zinc-400">Add 3 to 12 friends passing the phone</p>
+          </div>
+          <span id="player-count-badge" class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-bold">
+            4 / 12
+          </span>
+        </div>
+
+        <!-- Add Player Input -->
+        <form onsubmit="handleAddPlayer(event)" class="flex gap-2 mb-3.5">
+          <input
+            id="input-player-name"
+            type="text"
+            maxlength="18"
+            placeholder="Enter player name..."
+            class="flex-1 bg-surface-800 border border-zinc-700/80 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition"
+          />
+          <button
+            type="submit"
+            class="px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-semibold text-sm transition shadow-lg shadow-violet-600/20 flex items-center gap-1"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add</span>
+          </button>
+        </form>
+
+        <!-- Player Chips List -->
+        <div id="player-list" class="flex flex-wrap gap-2 max-h-44 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Game Rules & Settings Card -->
+      <div class="bg-surface-900/90 backdrop-blur-md border border-zinc-800/90 rounded-3xl p-5 shadow-xl space-y-5">
+        
+        <!-- Impostor Count Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-bold text-white">Number of Impostors</label>
+            <span id="impostor-hint-rec" class="text-[11px] text-zinc-400">Recommended: 1</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="setImpostorCount(1)" id="btn-imp-1" class="imp-btn py-2.5 rounded-2xl border font-bold text-sm transition active:scale-95">
+              1 Impostor
+            </button>
+            <button type="button" onclick="setImpostorCount(2)" id="btn-imp-2" class="imp-btn py-2.5 rounded-2xl border font-bold text-sm transition active:scale-95">
+              2 Impostors
+            </button>
+            <button type="button" onclick="setImpostorCount(3)" id="btn-imp-3" class="imp-btn py-2.5 rounded-2xl border font-bold text-sm transition active:scale-95">
+              3 Impostors
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Selector -->
+        <div>
+          <label class="block text-sm font-bold text-white mb-2">Secret Word Category</label>
+          <div id="category-grid" class="grid grid-cols-2 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Discussion Timer & Impostor Hint Toggle -->
+        <div class="pt-1 border-t border-zinc-800/80 space-y-3.5">
+          
+          <!-- Timer Duration -->
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-white">Discussion Timer</p>
+              <p class="text-xs text-zinc-400">Countdown before voting</p>
+            </div>
+            <div class="flex items-center bg-surface-800 rounded-xl p-1 border border-zinc-700/70">
+              <button type="button" onclick="setTimerMinutes(3)" id="timer-opt-3" class="timer-opt px-3 py-1.5 rounded-lg text-xs font-bold transition">3m</button>
+              <button type="button" onclick="setTimerMinutes(5)" id="timer-opt-5" class="timer-opt px-3 py-1.5 rounded-lg text-xs font-bold transition">5m</button>
+              <button type="button" onclick="setTimerMinutes(8)" id="timer-opt-8" class="timer-opt px-3 py-1.5 rounded-lg text-xs font-bold transition">8m</button>
+            </div>
+          </div>
+
+          <!-- Impostor Hint Toggle -->
+          <div class="flex items-center justify-between">
+            <div class="pr-3">
+              <p class="text-sm font-semibold text-white">Impostor Category Hint</p>
+              <p class="text-xs text-zinc-400">Show the category name to the Impostor</p>
+            </div>
+            <button
+              type="button"
+              id="toggle-hint"
+              onclick="toggleImpostorHint()"
+              role="switch"
+              aria-checked="true"
+              class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-violet-600 transition-colors duration-200 ease-in-out focus:outline-none"
+            >
+              <span id="toggle-hint-knob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Game CTA -->
+      <button
+        type="button"
+        onclick="startGame()"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-violet-600 hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-base tracking-wide shadow-xl shadow-rose-500/20 transition flex items-center justify-center gap-2"
+      >
+        <span>Start Round</span>
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: PASS & REVEAL PHASE              -->
+    <!-- ========================================== -->
+    <section id="screen-reveal" class="hidden screen-fade flex flex-col items-center">
+      
+      <!-- Progress Bar -->
+      <div class="w-full mb-5">
+        <div class="flex justify-between items-center text-xs font-semibold text-zinc-400 mb-2">
+          <span id="reveal-progress-text">Player 1 of 4</span>
+          <span class="text-violet-400">Keep screen hidden from others</span>
+        </div>
+        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+          <div id="reveal-progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-rose-500 transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Container -->
+      <div class="w-full perspective-1000 mb-6">
+        <div id="role-card-inner" class="relative w-full h-[390px] transform-style-3d">
+          
+          <!-- FRONT OF CARD (Cover / Pass State) -->
+          <div class="absolute inset-0 backface-hidden bg-surface-900 border-2 border-zinc-800 rounded-3xl p-7 flex flex-col items-center justify-between text-center shadow-2xl">
+            <div class="w-full flex justify-between items-center">
+              <span class="px-3 py-1 rounded-full bg-surface-800 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                Pass Device To
+              </span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center">
+              <div id="cover-avatar" class="w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-600/20 to-rose-600/20 border border-violet-500/30 flex items-center justify-center text-3xl font-black text-white mb-4 shadow-inner">
+                A
+              </div>
+              <h2 id="reveal-player-name" class="text-3xl font-black text-white tracking-tight mb-2">
+                Alex
+              </h2>
+              <p class="text-sm text-zinc-400 max-w-[250px] leading-relaxed">
+                Make sure nobody else is looking at your screen before revealing your secret role.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onclick="revealCurrentRole()"
+              class="w-full py-4 rounded-2xl bg-white text-zinc-950 hover:bg-zinc-200 active:scale-[0.98] font-extrabold text-sm tracking-wide transition shadow-lg flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>Tap to Reveal Role</span>
+            </button>
+          </div>
+
+          <!-- BACK OF CARD (Secret Role / Word State) -->
+          <div id="role-card-back" class="absolute inset-0 backface-hidden rotate-y-180 bg-surface-900 border-2 border-emerald-500/40 rounded-3xl p-7 flex flex-col items-center justify-between text-center shadow-2xl">
+            <div class="w-full flex justify-between items-center">
+              <span id="role-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
+                CREWMATE
+              </span>
+              <span id="role-category-tag" class="text-xs font-semibold text-zinc-400">
+                Food &amp; Drinks
+              </span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center w-full">
+              <div id="role-icon-box" class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+                <!-- Icon injected dynamically -->
+              </div>
+
+              <p id="role-instruction-label" class="text-xs font-bold uppercase tracking-widest text-zinc-400 mb-1.5">
+                Your Secret Word
+              </p>
+
+              <h3 id="role-secret-word" class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3 px-2 break-words">
+                Espresso
+              </h3>
+
+              <p id="role-subtext" class="text-xs text-zinc-400 max-w-[270px] leading-relaxed">
+                Give a subtle 1-word clue on your turn without making it too obvious for the Impostor!
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="btn-hide-pass"
+              onclick="hideAndNextPlayer()"
+              class="w-full py-4 rounded-2xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+              <span id="btn-hide-pass-label">Hide &amp; Pass Device</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <p class="text-xs text-zinc-500 text-center">
+        Everyone has seen their card? Never speak the secret word directly!
+      </p>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: DISCUSSION & TIMER PHASE         -->
+    <!-- ========================================== -->
+    <section id="screen-discussion" class="hidden screen-fade space-y-5">
+      
+      <!-- Timer Card -->
+      <div class="bg-surface-900/95 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-violet-400 animate-ping"></span>
+          <span>Discussion Phase</span>
+        </div>
+
+        <div id="timer-display" class="text-6xl font-black tracking-tight text-white tabular-nums my-2">
+          03:00
+        </div>
+
+        <p id="timer-status-text" class="text-xs text-zinc-400 mb-5">
+          Go around the circle and say one clue word each
+        </p>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            id="btn-timer-toggle"
+            onclick="toggleTimerPause()"
+            class="px-5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-bold text-white transition active:scale-95 flex items-center gap-1.5"
+          >
+            <span id="timer-toggle-label">Pause Timer</span>
+          </button>
+          <button
+            type="button"
+            onclick="addExtraMinute()"
+            class="px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-bold text-zinc-300 transition active:scale-95"
+          >
+            +1 Min
+          </button>
+        </div>
+      </div>
+
+      <!-- Starting Player & Clue Order Prompt -->
+      <div class="bg-surface-900/90 border border-zinc-800 rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-black">1</span>
+            <span>Clue Speaking Order</span>
+          </h3>
+          <span class="text-[11px] font-semibold text-zinc-400">Clockwise</span>
+        </div>
+        <div id="speaking-order-list" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="mt-4 pt-3.5 border-t border-zinc-800/80 flex items-start gap-2.5 text-xs text-zinc-400 leading-relaxed">
+          <svg class="w-4 h-4 text-violet-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p>
+            Each player gives <strong class="text-zinc-200">1 word or short phrase</strong> related to the secret word. After 1–2 rounds of clues, debate who sounds suspicious!
+          </p>
+        </div>
+      </div>
+
+      <!-- Proceed to Vote Button -->
+      <button
+        type="button"
+        onclick="goToVoting()"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-base tracking-wide shadow-xl shadow-rose-500/20 transition flex items-center justify-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Vote Out Suspect</span>
+      </button>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 4: VOTING & ELIMINATION PHASE       -->
+    <!-- ========================================== -->
+    <section id="screen-voting" class="hidden screen-fade space-y-5">
+      <div class="text-center">
+        <span class="px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold uppercase tracking-wider">
+          Group Decision
+        </span>
+        <h2 class="text-2xl font-black text-white mt-2">Who is the Impostor?</h2>
+        <p class="text-xs text-zinc-400 mt-1">Select the player your group voted to eliminate</p>
+      </div>
+
+      <!-- Suspect Grid -->
+      <div id="voting-grid" class="grid grid-cols-2 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2.5 pt-2">
+        <button
+          type="button"
+          id="btn-confirm-vote"
+          onclick="confirmElimination()"
+          disabled
+          class="w-full py-4 rounded-2xl bg-rose-600 disabled:bg-surface-800 disabled:text-zinc-500 hover:bg-rose-500 active:scale-[0.99] text-white font-extrabold text-sm tracking-wide shadow-lg transition"
+        >
+          Eliminate Selected Player
+        </button>
+
+        <button
+          type="button"
+          onclick="revealDirectlyWithoutVote()"
+          class="w-full py-3 rounded-2xl bg-transparent hover:bg-surface-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 font-semibold text-xs transition"
+        >
+          Skip Voting &amp; Reveal Truth Directly
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 5: DRAMATIC REVEAL & SCOREBOARD     -->
+    <!-- ========================================== -->
+    <section id="screen-results" class="hidden screen-fade space-y-5">
+      
+      <!-- Outcome Banner Card -->
+      <div id="result-hero-card" class="bg-surface-900 border-2 border-emerald-500/40 rounded-3xl p-6 text-center shadow-2xl">
+        <div id="result-badge" class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-3">
+          CREWMATES WIN!
+        </div>
+
+        <h2 id="result-headline" class="text-2xl sm:text-3xl font-black text-white leading-tight mb-2">
+          You caught the Impostor!
+        </h2>
+        <p id="result-subheadline" class="text-xs sm:text-sm text-zinc-400 mb-5">
+          Alex was voted out and exposed.
+        </p>
+
+        <!-- Secret Word & Impostor Summary Box -->
+        <div class="bg-surface-950/90 border border-zinc-800 rounded-2xl p-4 grid grid-cols-2 gap-3 text-left">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Secret Word</p>
+            <p id="result-secret-word" class="text-lg font-black text-emerald-400 mt-0.5 break-words">Espresso</p>
+            <p id="result-category-name" class="text-[11px] text-zinc-400">Food &amp; Drinks</p>
+          </div>
+          <div class="border-l border-zinc-800 pl-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">The Impostor(s)</p>
+            <p id="result-impostor-names" class="text-lg font-black text-rose-400 mt-0.5 break-words">Alex</p>
+            <p id="result-points-note" class="text-[11px] text-zinc-400">+2 pts to Crewmates</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Card -->
+      <div class="bg-surface-900/90 border border-zinc-800 rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span>Scoreboard</span>
+          </h3>
+          <span id="round-counter-label" class="text-xs font-semibold text-zinc-400">Round 1</span>
+        </div>
+
+        <div id="scoreboard-list" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Next Round Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onclick="playAgainSamePlayers()"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide shadow-lg shadow-violet-600/20 transition"
+        >
+          Play Again (Same Players)
+        </button>
+        <button
+          type="button"
+          onclick="resetToSetup()"
+          class="w-full py-4 rounded-2xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 active:scale-[0.98] text-zinc-200 font-bold text-sm transition"
+        >
+          New Game / Edit Setup
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: HOW TO PLAY RULES                   -->
+  <!-- ========================================== -->
+  <div id="modal-rules" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-zinc-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 screen-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">How to Play Impostor</h3>
+        <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-xl bg-surface-800 text-zinc-400 hover:text-white flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <ol class="space-y-3 text-sm text-zinc-300 list-decimal list-inside leading-relaxed">
+        <li><strong class="text-white">Pass &amp; Peek:</strong> Everyone secretly views their card. Crewmates see the <span class="text-emerald-400 font-semibold">Secret Word</span>; the <span class="text-rose-400 font-semibold">Impostor</span> does not.</li>
+        <li><strong class="text-white">Give Clues:</strong> Go in order and say <strong>one word</strong> connected to the secret word. Don't make it too easy for the Impostor!</li>
+        <li><strong class="text-white">Blend In:</strong> If you're the Impostor, listen carefully to others' clues and bluff your way through.</li>
+        <li><strong class="text-white">Vote:</strong> When time runs out, debate and vote out the person you suspect is faking it.</li>
+      </ol>
+      <div class="bg-surface-800/70 rounded-2xl p-3.5 text-xs text-zinc-400 space-y-1">
+        <p class="font-bold text-zinc-200">Scoring System:</p>
+        <p>• <span class="text-emerald-400 font-semibold">Crewmates catch an Impostor:</span> +2 pts each</p>
+        <p>• <span class="text-rose-400 font-semibold">Impostor survives the vote:</span> +3 pts each</p>
+      </div>
+      <button onclick="toggleRulesModal(false)" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: SCOREBOARD QUICK VIEW               -->
+  <!-- ========================================== -->
+  <div id="modal-scores" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-zinc-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 screen-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">Current Standings</h3>
+        <button onclick="closeScoreModal()" class="w-8 h-8 rounded-xl bg-surface-800 text-zinc-400 hover:text-white flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div id="modal-scoreboard-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <button onclick="closeScoreModal()" class="w-full py-3 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-bold text-sm transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION LOGIC & WORD BANK              -->
+  <!-- ========================================== -->
+  <script>
+    // Curated rich word bank across 6 distinct categories + Random Mix
+    const WORD_BANK = {
+      "Food & Drinks": [
+        "Espresso", "Sushi", "Croissant", "Guacamole", "Tiramisu", "Ramen",
+        "Pancakes", "Bubble Tea", "Lasagna", "Fondue", "Ceviche", "Baklava",
+        "Churros", "Matcha", "Carbonara", "Dim Sum", "Sourdough", "Poutine",
+        "Gelato", "Falafel", "Kombucha", "Pad Thai", "Bruschetta", "Macaron"
+      ],
+      "Places & Landmarks": [
+        "Eiffel Tower", "Grand Canyon", "Colosseum", "Taj Mahal", "Machu Picchu",
+        "Times Square", "Mount Fuji", "Sahara Desert", "Great Wall", "Santorini",
+        "Niagara Falls", "Stonehenge", "Central Park", "Venice Canals", "Pyramids of Giza",
+        "Sydney Opera House", "Golden Gate Bridge", "Area 51", "Louvre Museum", "Iceland"
+      ],
+      "Animals": [
+        "Chameleon", "Platypus", "Penguin", "Snow Leopard", "Octopus",
+        "Flamingo", "Sloth", "Narwhal", "Porcupine", "Komodo Dragon",
+        "Red Panda", "Albatross", "Capybara", "Manta Ray", "Hedgehog",
+        "Meerkat", "Axolotl", "Peacock", "Wolverine", "Jellyfish"
+      ],
+      "Movies & Shows": [
+        "Inception", "Stranger Things", "Jurassic Park", "The Godfather", "Spirited Away",
+        "Breaking Bad", "Titanic", "The Matrix", "Toy Story", "Pulp Fiction",
+        "Star Wars", "The Office", "Interstellar", "Game of Thrones", "Avatar",
+        "Shrek", "The Dark Knight", "Black Mirror", "Parasite", "Squid Game"
+      ],
+      "Sports & Games": [
+        "Fencing", "Curling", "Formula 1", "Archery", "Sumo Wrestling",
+        "Table Tennis", "Water Polo", "Skateboarding", "Chess", "Triathlon",
+        "Badminton", "Snowboarding", "Gymnastics", "Poker", "Rock Climbing",
+        "Volleyball", "Golf", "Boxing", "Ice Hockey", "Billiards"
+      ],
+      "Tech & Objects": [
+        "Typewriter", "Telescope", "Drone", "Vinyl Record", "Hourglass",
+        "Compass", "3D Printer", "Polaroid Camera", "Submarine", "Kaleidoscope",
+        "Metronome", "VR Headset", "Swiss Army Knife", "Stethoscope", "Walkie-Talkie",
+        "Microscope", "Synthesizer", "Solar Panel", "Boomerang", "Periscope"
+      ]
+    };
+
+    const CATEGORIES = [
+      { id: "Random Mix", icon: "🎲", label: "Random Mix" },
+      { id: "Food & Drinks", icon: "🍜", label: "Food & Drinks" },
+      { id: "Places & Landmarks", icon: "🗿", label: "Places" },
+      { id: "Animals", icon: "🦊", label: "Animals" },
+      { id: "Movies & Shows", icon: "🎬", label: "Movies & TV" },
+      { id: "Sports & Games", icon: "🏆", label: "Sports" },
+      { id: "Tech & Objects", icon: "🔭", label: "Tech & Objects" }
+    ];
+
+    // Game State
+    const state = {
+      players: [
+        { id: 1, name: "Alex", score: 0 },
+        { id: 2, name: "Jordan", score: 0 },
+        { id: 3, name: "Sam", score: 0 },
+        { id: 4, name: "Taylor", score: 0 }
+      ],
+      nextPlayerId: 5,
+      impostorCount: 1,
+      selectedCategory: "Random Mix",
+      giveImpostorHint: true,
+      timerMinutes: 3,
+
+      // Active Round State
+      roundNumber: 0,
+      usedWords: new Set(),
+      currentCategory: "",
+      secretWord: "",
+      impostorIds: [],
+      revealIndex: 0,
+      isCardFlipped: false,
+      speakingOrder: [],
+
+      // Timer State
+      timeRemaining: 180,
+      timerInterval: null,
+      isTimerPaused: false,
+
+      // Voting State
+      selectedSuspectId: null
+    };
+
+    // ==========================================
+    // UI HELPERS & TOASTS
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(msg, color = "rose") {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = msg;
+      iconEl.className = `w-2 h-2 rounded-full bg-${color}-500`;
+
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-2');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function switchScreen(screenId) {
+      const screens = ['screen-setup', 'screen-reveal', 'screen-discussion', 'screen-voting', 'screen-results'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          // Retrigger subtle entrance animation
+          el.classList.remove('screen-fade');
+          void el.offsetWidth;
+          el.classList.add('screen-fade');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // ==========================================
+    // SCREEN 1: SETUP RENDERING & CONTROLS
+    // ==========================================
+    function renderSetup() {
+      renderPlayerList();
+      renderCategories();
+      updateImpostorButtons();
+      updateTimerButtons();
+    }
+
+    function renderPlayerList() {
+      const listEl = document.getElementById('player-list');
+      const badgeEl = document.getElementById('player-count-badge');
+      badgeEl.textContent = `${state.players.length} / 12`;
+
+      listEl.innerHTML = state.players.map(player => `
+        <div class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-xl bg-surface-800 border border-zinc-700/80 text-sm font-medium text-zinc-100">
+          <span>${escapeHtml(player.name)}</span>
+          <button
+            type="button"
+            onclick="removePlayer(${player.id})"
+            aria-label="Remove ${escapeHtml(player.name)}"
+            class="w-5 h-5 rounded-lg hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center text-xs transition"
+          >
+            ✕
+          </button>
+        </div>
+      `).join('');
+
+      // Update recommended impostor count hint
+      const rec = state.players.length >= 9 ? 3 : state.players.length >= 6 ? 2 : 1;
+      document.getElementById('impostor-hint-rec').textContent = `Recommended: ${rec}`;
+      updateImpostorButtons();
+    }
+
+    function handleAddPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-player-name');
+      const name = input.value.trim();
+
+      if (!name) return;
+      if (state.players.length >= 12) {
+        showToast("Maximum 12 players allowed", "amber");
+        return;
+      }
+      if (state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showToast("Player name already exists", "amber");
+        return;
+      }
+
+      state.players.push({
+        id: state.nextPlayerId++,
+        name: name,
+        score: 0
+      });
+      input.value = "";
+      renderPlayerList();
+    }
+
+    function removePlayer(id) {
+      if (state.players.length <= 3) {
+        showToast("Minimum 3 players required", "rose");
+        return;
+      }
+      state.players = state.players.filter(p => p.id !== id);
+      // Ensure impostor count stays valid for smaller player count
+      const maxAllowedImpostors = Math.max(1, Math.floor((state.players.length - 1) / 2));
+      if (state.impostorCount > maxAllowedImpostors) {
+        state.impostorCount = maxAllowedImpostors;
+      }
+      renderPlayerList();
+    }
+
+    function setImpostorCount(count) {
+      const maxAllowed = Math.max(1, Math.floor((state.players.length - 1) / 2));
+      if (count > maxAllowed) {
+        showToast(`Need at least ${count * 2 + 1} players for ${count} impostors`, "amber");
+        return;
+      }
+      state.impostorCount = count;
+      updateImpostorButtons();
+    }
+
+    function updateImpostorButtons() {
+      const maxAllowed = Math.max(1, Math.floor((state.players.length - 1) / 2));
+      [1, 2, 3].forEach(num => {
+        const btn = document.getElementById(`btn-imp-${num}`);
+        const isSelected = state.impostorCount === num;
+        const isDisabled = num > maxAllowed;
+
+        btn.className = `imp-btn py-2.5 rounded-2xl border font-bold text-sm transition active:scale-95 ${
+          isSelected
+            ? 'bg-rose-500/20 border-rose-500 text-rose-300 shadow-md shadow-rose-500/10'
+            : isDisabled
+            ? 'bg-surface-950/50 border-zinc-800/50 text-zinc-600 cursor-not-allowed'
+            : 'bg-surface-800 border-zinc-700/80 text-zinc-300 hover:border-zinc-600'
+        }`;
+      });
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.id}')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left text-xs font-bold transition active:scale-95 ${
+              active
+                ? 'bg-violet-600/20 border-violet-500 text-white shadow-md shadow-violet-500/10'
+                : 'bg-surface-800/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+            } ${cat.id === 'Random Mix' ? 'col-span-2' : ''}"
+          >
+            <span class="text-base">${cat.icon}</span>
+            <span class="truncate">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategory = catId;
+      renderCategories();
+    }
+
+    function setTimerMinutes(mins) {
+      state.timerMinutes = mins;
+      updateTimerButtons();
+    }
+
+    function updateTimerButtons() {
+      [3, 5, 8].forEach(m => {
+        const btn = document.getElementById(`timer-opt-${m}`);
+        if (state.timerMinutes === m) {
+          btn.className = "timer-opt px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow transition";
+        } else {
+          btn.className = "timer-opt px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition";
+        }
+      });
+    }
+
+    function toggleImpostorHint() {
+      state.giveImpostorHint = !state.giveImpostorHint;
+      const btn = document.getElementById('toggle-hint');
+      const knob = document.getElementById('toggle-hint-knob');
+      btn.setAttribute('aria-checked', state.giveImpostorHint);
+      if (state.giveImpostorHint) {
+        btn.classList.remove('bg-zinc-700');
+        btn.classList.add('bg-violet-600');
+        knob.classList.add('translate-x-5');
+        knob.classList.remove('translate-x-0');
+      } else {
+        btn.classList.add('bg-zinc-700');
+        btn.classList.remove('bg-violet-600');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+    }
+
+    // ==========================================
+    // ROUND INITIALIZATION & ROLE ASSIGNMENT
+    // ==========================================
+    function startGame() {
+      if (state.players.length < 3) {
+        showToast("Add at least 3 players to start!", "rose");
+        return;
+      }
+
+      state.roundNumber += 1;
+      document.getElementById('header-subtitle').textContent = `ROUND ${state.roundNumber}`;
+
+      // 1. Pick Category & Secret Word (avoiding repeats until exhausted)
+      let chosenCat = state.selectedCategory;
+      if (chosenCat === "Random Mix") {
+        const catKeys = Object.keys(WORD_BANK);
+        chosenCat = catKeys[Math.floor(Math.random() * catKeys.length)];
+      }
+      state.currentCategory = chosenCat;
+
+      const pool = WORD_BANK[chosenCat];
+      let availableWords = pool.filter(w => !state.usedWords.has(w));
+      if (availableWords.length === 0) {
+        // Reset used words for this category if exhausted
+        pool.forEach(w => state.usedWords.delete(w));
+        availableWords = [...pool];
+      }
+      const chosenWord = availableWords[Math.floor(Math.random() * availableWords.length)];
+      state.usedWords.add(chosenWord);
+      state.secretWord = chosenWord;
+
+      // 2. Assign Impostor(s) randomly using Fisher-Yates shuffle
+      const shuffledIds = state.players.map(p => p.id);
+      for (let i = shuffledIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledIds[i], shuffledIds[j]] = [shuffledIds[j], shuffledIds[i]];
+      }
+      state.impostorIds = shuffledIds.slice(0, state.impostorCount);
+
+      // 3. Randomize starting speaker order
+      const startIndex = Math.floor(Math.random() * state.players.length);
+      state.speakingOrder = [
+        ...state.players.slice(startIndex),
+        ...state.players.slice(0, startIndex)
+      ];
+
+      // 4. Reset Reveal Phase
+      state.revealIndex = 0;
+      state.isCardFlipped = false;
+      prepareRevealCard();
+      switchScreen('screen-reveal');
+    }
+
+    // ==========================================
+    // SCREEN 2: PASS & REVEAL PHASE LOGIC
+    // ==========================================
+    function prepareRevealCard() {
+      const player = state.players[state.revealIndex];
+      const total = state.players.length;
+
+      // Progress bar & text
+      document.getElementById('reveal-progress-text').textContent = `Player ${state.revealIndex + 1} of ${total}`;
+      document.getElementById('reveal-progress-bar').style.width = `${((state.revealIndex + 1) / total) * 100}%`;
+
+      // Front cover details
+      document.getElementById('reveal-player-name').textContent = player.name;
+      document.getElementById('cover-avatar').textContent = player.name.charAt(0).toUpperCase();
+
+      // Reset card flip state instantaneously without revealing back
+      const cardInner = document.getElementById('role-card-inner');
+      cardInner.classList.remove('rotate-y-180');
+      state.isCardFlipped = false;
+
+      // Configure back of card
+      const isImpostor = state.impostorIds.includes(player.id);
+      const backCard = document.getElementById('role-card-back');
+      const badge = document.getElementById('role-badge');
+      const catTag = document.getElementById('role-category-tag');
+      const iconBox = document.getElementById('role-icon-box');
+      const instrLabel = document.getElementById('role-instruction-label');
+      const wordEl = document.getElementById('role-secret-word');
+      const subtext = document.getElementById('role-subtext');
+      const nextBtnLabel = document.getElementById('btn-hide-pass-label');
+
+      nextBtnLabel.textContent = (state.revealIndex === total - 1)
+        ? "Hide & Start Discussion"
+        : "Hide & Pass to Next Player";
+
+      if (isImpostor) {
+        backCard.className = "absolute inset-0 backface-hidden rotate-y-180 bg-surface-900 border-2 border-rose-500/60 rounded-3xl p-7 flex flex-col items-center justify-between text-center shadow-2xl glow-crimson";
+        badge.className = "px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-[11px] font-extrabold uppercase tracking-widest text-rose-400";
+        badge.textContent = "IMPOSTOR";
+        catTag.textContent = state.giveImpostorHint ? `Hint: ${state.currentCategory}` : "No Category Hint";
+        iconBox.className = "w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 mb-4";
+        iconBox.innerHTML = `
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        `;
+        instrLabel.textContent = "Your Mission";
+        wordEl.textContent = "YOU ARE THE IMPOSTOR";
+        wordEl.className = "text-2xl sm:text-3xl font-black text-rose-400 tracking-tight mb-3 px-1";
+
+        if (state.giveImpostorHint) {
+          subtext.innerHTML = `Category is <strong class="text-white">${escapeHtml(state.currentCategory)}</strong>. Listen to everyone's clues and blend in without getting caught!`;
+        } else {
+          subtext.textContent = "You don't know the secret word or category. Listen closely to others' clues and bluff!";
+        }
+      } else {
+        backCard.className = "absolute inset-0 backface-hidden rotate-y-180 bg-surface-900 border-2 border-emerald-500/50 rounded-3xl p-7 flex flex-col items-center justify-between text-center shadow-2xl glow-emerald";
+        badge.className = "px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-widest text-emerald-400";
+        badge.textContent = "CREWMATE";
+        catTag.textContent = state.currentCategory;
+        iconBox.className = "w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4";
+        iconBox.innerHTML = `
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        `;
+        instrLabel.textContent = "Secret Word";
+        wordEl.textContent = state.secretWord;
+        wordEl.className = "text-3xl sm:text-4xl font-black text-white tracking-tight mb-3 px-2 break-words";
+        subtext.textContent = "Give a clever 1-word clue on your turn. Proving you know the word without giving it away!";
+      }
+    }
+
+    function revealCurrentRole() {
+      if (state.isCardFlipped) return;
+      state.isCardFlipped = true;
+      const cardInner = document.getElementById('role-card-inner');
+      cardInner.classList.add('rotate-y-180');
+    }
+
+    function hideAndNextPlayer() {
+      const cardInner = document.getElementById('role-card-inner');
+      cardInner.classList.remove('rotate-y-180');
+      state.isCardFlipped = false;
+
+      // Wait for flip back animation before swapping next player's name
+      setTimeout(() => {
+        if (state.revealIndex < state.players.length - 1) {
+          state.revealIndex += 1;
+          prepareRevealCard();
+        } else {
+          startDiscussionPhase();
+        }
+      }, 280);
+    }
+
+    // ==========================================
+    // SCREEN 3: DISCUSSION & TIMER PHASE
+    // ==========================================
+    function startDiscussionPhase() {
+      // Render speaking order chips
+      const orderEl = document.getElementById('speaking-order-list');
+      orderEl.innerHTML = state.speakingOrder.map((p, idx) => `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${
+          idx === 0
+            ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
+            : 'bg-surface-800 border border-zinc-700/70 text-zinc-300'
+        }">
+          <span class="opacity-60">${idx + 1}.</span>
+          <span>${escapeHtml(p.name)}</span>
+          ${idx === 0 ? '<span class="text-[10px] uppercase tracking-wider ml-1 text-amber-400">(Starts)</span>' : ''}
+        </div>
+      `).join('');
+
+      // Setup countdown timer
+      state.timeRemaining = state.timerMinutes * 60;
+      state.isTimerPaused = false;
+      document.getElementById('timer-toggle-label').textContent = "Pause Timer";
+      document.getElementById('timer-status-text').textContent = "Go around the circle and say one clue word each";
+      updateTimerDisplay();
+
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.isTimerPaused && state.timeRemaining > 0) {
+          state.timeRemaining -= 1;
+          updateTimerDisplay();
+          if (state.timeRemaining === 0) {
+            document.getElementById('timer-status-text').textContent = "Time's up! Proceed to vote out the Impostor.";
+          }
+        }
+      }, 1000);
+
+      switchScreen('screen-discussion');
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.timeRemaining / 60);
+      const secs = state.timeRemaining % 60;
+      const display = document.getElementById('timer-display');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (state.timeRemaining <= 15 && state.timeRemaining > 0) {
+        display.classList.add('text-rose-400');
+        display.classList.remove('text-white');
+      } else if (state.timeRemaining === 0) {
+        display.classList.add('text-rose-500');
+        display.classList.remove('text-white');
+      } else {
+        display.classList.remove('text-rose-400', 'text-rose-500');
+        display.classList.add('text-white');
+      }
+    }
+
+    function toggleTimerPause() {
+      state.isTimerPaused = !state.isTimerPaused;
+      document.getElementById('timer-toggle-label').textContent = state.isTimerPaused ? "Resume Timer" : "Pause Timer";
+    }
+
+    function addExtraMinute() {
+      state.timeRemaining += 60;
+      updateTimerDisplay();
+      showToast("Added +1 minute", "violet");
+    }
+
+    // ==========================================
+    // SCREEN 4: VOTING PHASE
+    // ==========================================
+    function goToVoting() {
+      clearInterval(state.timerInterval);
+      state.selectedSuspectId = null;
+      const confirmBtn = document.getElementById('btn-confirm-vote');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Eliminate Selected Player";
+
+      renderVotingGrid();
+      switchScreen('screen-voting');
+    }
+
+    function renderVotingGrid() {
+      const grid = document.getElementById('voting-grid');
+      grid.innerHTML = state.players.map(p => {
+        const selected = state.selectedSuspectId === p.id;
+        return `
+          <button
+            type="button"
+            onclick="selectSuspect(${p.id})"
+            class="p-4 rounded-2xl border-2 text-left transition active:scale-95 flex items-center gap-3 ${
+              selected
+                ? 'bg-rose-500/20 border-rose-500 text-white shadow-lg shadow-rose-500/15'
+                : 'bg-surface-900 border-zinc-800 text-zinc-200 hover:border-zinc-700'
+            }"
+          >
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-base shrink-0 ${
+              selected ? 'bg-rose-500 text-white' : 'bg-surface-800 text-zinc-400'
+            }">
+              ${escapeHtml(p.name.charAt(0).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] ${selected ? 'text-rose-300' : 'text-zinc-500'}">
+                ${selected ? 'Selected Suspect' : 'Tap to vote'}
+              </p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSuspect(playerId) {
+      state.selectedSuspectId = playerId;
+      const suspect = state.players.find(p => p.id === playerId);
+      const confirmBtn = document.getElementById('btn-confirm-vote');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `Vote Out ${suspect.name}`;
+      renderVotingGrid();
+    }
+
+    function confirmElimination() {
+      if (!state.selectedSuspectId) return;
+      const votedPlayer = state.players.find(p => p.id === state.selectedSuspectId);
+      const caughtImpostor = state.impostorIds.includes(votedPlayer.id);
+
+      finalizeRound(caughtImpostor, votedPlayer);
+    }
+
+    function revealDirectlyWithoutVote() {
+      finalizeRound(false, null);
+    }
+
+    // ==========================================
+    // SCREEN 5: RESULTS & SCOREBOARD
+    // ==========================================
+    function finalizeRound(crewmatesWon, votedOutPlayer) {
+      // Award points
+      state.players.forEach(p => {
+        const isImp = state.impostorIds.includes(p.id);
+        if (crewmatesWon && !isImp) {
+          p.score += 2;
+        } else if (!crewmatesWon && isImp) {
+          p.score += 3;
+        }
+      });
+
+      // Show header quick scoreboard button
+      document.getElementById('btn-header-scores').classList.remove('hidden');
+
+      const heroCard = document.getElementById('result-hero-card');
+      const badge = document.getElementById('result-badge');
+      const headline = document.getElementById('result-headline');
+      const subheadline = document.getElementById('result-subheadline');
+      const pointsNote = document.getElementById('result-points-note');
+
+      const impostorNames = state.players
+        .filter(p => state.impostorIds.includes(p.id))
+        .map(p => p.name)
+        .join(', ');
+
+      document.getElementById('result-secret-word').textContent = state.secretWord;
+      document.getElementById('result-category-name').textContent = state.currentCategory;
+      document.getElementById('result-impostor-names').textContent = impostorNames;
+      document.getElementById('round-counter-label').textContent = `After Round ${state.roundNumber}`;
+
+      if (crewmatesWon) {
+        heroCard.className = "bg-surface-900 border-2 border-emerald-500/50 rounded-3xl p-6 text-center shadow-2xl glow-emerald";
+        badge.className = "inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-3";
+        badge.textContent = "CREWMATES WIN!";
+        headline.textContent = `${votedOutPlayer.name} was an Impostor!`;
+        subheadline.textContent = state.impostorCount > 1
+          ? "You exposed one of the Impostors and secured the round."
+          : "Great deduction! The Impostor's cover was blown.";
+        pointsNote.textContent = "+2 pts to all Crewmates";
+      } else {
+        heroCard.className = "bg-surface-900 border-2 border-rose-500/50 rounded-3xl p-6 text-center shadow-2xl glow-crimson";
+        badge.className = "inline-block px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-extrabold uppercase tracking-widest mb-3";
+        badge.textContent = "IMPOSTOR WINS!";
+        if (votedOutPlayer) {
+          headline.textContent = `${votedOutPlayer.name} was innocent!`;
+          subheadline.textContent = `The real Impostor (${impostorNames}) escaped detection.`;
+        } else {
+          headline.textContent = "The Impostor Survived!";
+          subheadline.textContent = `${impostorNames} fooled the group.`;
+        }
+        pointsNote.textContent = "+3 pts to Impostor(s)";
+      }
+
+      renderScoreboard('scoreboard-list');
+      switchScreen('screen-results');
+    }
+
+    function renderScoreboard(containerId) {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      const container = document.getElementById(containerId);
+
+      container.innerHTML = sorted.map((p, index) => {
+        const isTop = index === 0 && p.score > 0;
+        const wasImp = state.impostorIds.includes(p.id);
+        return `
+          <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl border ${
+            isTop
+              ? 'bg-amber-500/10 border-amber-500/30'
+              : 'bg-surface-800/70 border-zinc-800'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="w-6 text-xs font-black ${isTop ? 'text-amber-400' : 'text-zinc-500'}">
+                #${index + 1}
+              </span>
+              <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+              ${wasImp && state.roundNumber > 0 ? '<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 text-[10px] font-bold">Impostor</span>' : ''}
+            </div>
+            <span class="font-black text-sm ${isTop ? 'text-amber-400' : 'text-zinc-200'}">
+              ${p.score} pts
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playAgainSamePlayers() {
+      startGame();
+    }
+
+    function resetToSetup() {
+      clearInterval(state.timerInterval);
+      document.getElementById('header-subtitle').textContent = "PASS & PLAY EDITION";
+      renderSetup();
+      switchScreen('screen-setup');
+    }
+
+    // ==========================================
+    // MODALS & SECURITY HELPERS
+    // ==========================================
+    function toggleRulesModal(show) {
+      const modal = document.getElementById('modal-rules');
+      modal.classList.toggle('hidden', !show);
+    }
+
+    function openScoreModal() {
+      renderScoreboard('modal-scoreboard-list');
+      document.getElementById('modal-scores').classList.remove('hidden');
+    }
+
+    function closeScoreModal() {
+      document.getElementById('modal-scores').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSetup();
+    });
+  </script>
+</body>
+</html>
