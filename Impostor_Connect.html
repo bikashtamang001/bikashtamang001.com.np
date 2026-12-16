@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impostor — Zero-DB Multiplayer</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 1rem; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    input, select, button { width: 100%; padding: 0.75rem; margin-top: 0.75rem; border-radius: 0.5rem; border: none; font-size: 1rem; box-sizing: border-box; }
+    input, select { background: #334155; color: white; }
+    button { background: #6366f1; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background: #4f46e5; }
+    button.secondary { background: #475569; }
+    .hidden { display: none; }
+    .code-badge { font-size: 2rem; letter-spacing: 0.25rem; text-align: center; background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-weight: 800; color: #38bdf8; margin: 1rem 0; }
+    .player-item { background: #334155; padding: 0.6rem 1rem; border-radius: 0.5rem; margin-top: 0.5rem; display: flex; justify-content: space-between; }
+    .role-box { text-align: center; padding: 1.5rem; border-radius: 0.75rem; margin-top: 1rem; }
+    .crewmate { background: #065f46; border: 2px solid #10b981; }
+    .impostor { background: #7f1d1d; border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- SCREEN 1: HOME -->
+    <div id="screen-home">
+      <h2>🕵️ Impostor</h2>
+      <input id="player-name" placeholder="Your Name" maxlength="16" />
+      <button onclick="createRoom()">Create Room (Host)</button>
+      <hr style="border-color:#334155; margin: 1.5rem 0;" />
+      <input id="join-code" placeholder="Enter 5-Letter Code" maxlength="5" style="text-transform: uppercase;" />
+      <button class="secondary" onclick="joinRoom()">Join with Code</button>
+    </div>
+
+    <!-- SCREEN 2: LOBBY -->
+    <div id="screen-lobby" class="hidden">
+      <div>Share this Room Code:</div>
+      <div id="display-code" class="code-badge">-----</div>
+      <h4>Players Connected (<span id="player-count">0</span>):</h4>
+      <div id="player-list"></div>
+
+      <div id="host-controls" class="hidden" style="margin-top: 1.5rem;">
+        <select id="category-select">
+          <option value="Food">Category: Food</option>
+          <option value="Places">Category: Places</option>
+          <option value="Football">Category: Football</option>
+        </select>
+        <button onclick="startGame()">Start Round</button>
+      </div>
+      <p id="waiting-msg" style="text-align:center; color:#94a3b8; margin-top:1rem;">Waiting for host to start...</p>
+    </div>
+
+    <!-- SCREEN 3: ROLE REVEAL -->
+    <div id="screen-game" class="hidden">
+      <div id="role-card" class="role-box">
+        <div id="role-title" style="font-size: 1.5rem; font-weight: bold;"></div>
+        <div id="role-category" style="margin-top: 0.5rem; opacity: 0.85;"></div>
+        <div id="role-secret" style="font-size: 1.75rem; font-weight: 800; margin-top: 1rem;"></div>
+      </div>
+      <button id="next-round-btn" class="hidden" style="margin-top: 1.5rem;" onclick="returnToLobby()">New Round (Host)</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. REPLACE WITH YOUR SUPABASE PROJECT CREDENTIALS
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Word bank (add your own English/Nepali words & hints here)
+    const WORD_BANK = {
+      Food: [
+        { word: 'Momo', hint: 'Steamed dumpling' },
+        { word: 'Pizza', hint: 'Italian flatbread' },
+        { word: 'Sushi', hint: 'Vinegared rice' }
+      ],
+      Places: [
+        { word: 'London Eye', hint: 'Giant riverside wheel' },
+        { word: 'Pokhara', hint: 'Lakeside tourist city' },
+        { word: 'Library', hint: 'Quiet study spot' }
+      ],
+      Football: [
+        { word: 'Lionel Messi', hint: 'Argentine playmaker' },
+        { word: 'Offside', hint: 'Assistant referee flag' },
+        { word: 'Penalty Kick', hint: '12-yard spot' }
+      ]
+    };
+
+    const myId = crypto.randomUUID();
+    let myName = '';
+    let isHost = false;
+    let roomCode = '';
+    let channel = null;
+    let connectedPlayers = [];
+
+    function showScreen(id) {
+      ['screen-home', 'screen-lobby', 'screen-game'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function generateCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    }
+
+    function createRoom() {
+      myName = document.getElementById('player-name').value.trim() || 'Host';
+      isHost = true;
+      roomCode = generateCode();
+      connectToChannel();
+    }
+
+    function joinRoom() {
+      myName = document.getElementById('player-name').value.trim() || 'Player';
+      const codeInput = document.getElementById('join-code').value.trim().toUpperCase();
+      if (codeInput.length < 4) return alert('Enter a valid room code');
+      isHost = false;
+      roomCode = codeInput;
+      connectToChannel();
+    }
+
+    function connectToChannel() {
+      document.getElementById('display-code').innerText = roomCode;
+      showScreen('screen-lobby');
+
+      if (isHost) {
+        document.getElementById('host-controls').classList.remove('hidden');
+        document.getElementById('waiting-msg').classList.add('hidden');
+      }
+
+      // Join memory-only Supabase Realtime channel using the Room Code
+      channel = client.channel(`impostor:${roomCode}`, {
+        config: { presence: { key: myId } }
+      });
+
+      // Sync connected players automatically via Presence
+      channel.on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        connectedPlayers = Object.values(state).map(entries => entries[0]);
+        renderPlayerList();
+      });
+
+      // Listen for Host starting the game
+      channel.on('broadcast', { event: 'start_round' }, ({ payload }) => {
+        const myAssignment = payload.assignments[myId];
+        if (!myAssignment) return;
+
+        const roleBox = document.getElementById('role-card');
+        roleBox.className = 'role-box ' + (myAssignment.isImpostor ? 'impostor' : 'crewmate');
+        document.getElementById('role-title').innerText = myAssignment.isImpostor ? '😈 YOU ARE THE IMPOSTOR' : '✅ CREWMATE';
+        document.getElementById('role-category').innerText = `Category: ${payload.category}`;
+        document.getElementById('role-secret').innerText = myAssignment.isImpostor
+          ? `Hint: ${myAssignment.hint}`
+          : `Word: ${myAssignment.word}`;
+
+        if (isHost) document.getElementById('next-round-btn').classList.remove('hidden');
+        showScreen('screen-game');
+      });
+
+      // Listen for Host resetting back to lobby
+      channel.on('broadcast', { event: 'back_to_lobby' }, () => {
+        showScreen('screen-lobby');
+      });
+
+      channel.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({ id: myId, name: myName, isHost });
+        }
+      });
+    }
+
+    function renderPlayerList() {
+      document.getElementById('player-count').innerText = connectedPlayers.length;
+      document.getElementById('player-list').innerHTML = connectedPlayers
+        .map(p => `<div class="player-item"><span>${p.name}</span><span>${p.isHost ? '👑 Host' : '🟢'}</span></div>`)
+        .join('');
+    }
+
+    function startGame() {
+      if (connectedPlayers.length < 3) {
+        alert('Need at least 3 players connected to start!');
+        return;
+      }
+
+      const category = document.getElementById('category-select').value;
+      const items = WORD_BANK[category];
+      const chosen = items[Math.floor(Math.random() * items.length)];
+      const impostorIndex = Math.floor(Math.random() * connectedPlayers.length);
+
+      // Map each player's ID to their specific view
+      const assignments = {};
+      connectedPlayers.forEach((player, idx) => {
+        const isImp = idx === impostorIndex;
+        assignments[player.id] = isImp
+          ? { isImpostor: true, hint: chosen.hint }
+          : { isImpostor: false, word: chosen.word };
+      });
+
+      // Broadcast to all devices in the room (including self via self: true or direct trigger)
+      channel.send({
+        type: 'broadcast',
+        event: 'start_round',
+        payload: { category, assignments }
+      });
+
+      // Trigger locally for the host as well
+      const hostView = assignments[myId];
+      const roleBox = document.getElementById('role-card');
+      roleBox.className = 'role-box ' + (hostView.isImpostor ? 'impostor' : 'crewmate');
+      document.getElementById('role-title').innerText = hostView.isImpostor ? '😈 YOU ARE THE IMPOSTOR' : '✅ CREWMATE';
+      document.getElementById('role-category').innerText = `Category: ${category}`;
+      document.getElementById('role-secret').innerText = hostView.isImpostor ? `Hint: ${hostView.hint}` : `Word: ${hostView.word}`;
+      document.getElementById('next-round-btn').classList.remove('hidden');
+      showScreen('screen-game');
+    }
+
+    function returnToLobby() {
+      channel.send({ type: 'broadcast', event: 'back_to_lobby', payload: {} });
+      showScreen('screen-lobby');
+    }
+  </script>
+</body>
+</html>
