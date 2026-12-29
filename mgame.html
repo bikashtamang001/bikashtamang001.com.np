@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Party Arcade Online — Supabase Realtime Multiplayer</title>
+  <style>
+    :root {
+      --bg: #060913;
+      --bg-card: rgba(16, 22, 42, 0.82);
+      --bg-input: rgba(8, 12, 26, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(167, 139, 250, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --violet: #8b5cf6;
+      --fuchsia: #d946ef;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(at 8% 8%, rgba(139, 92, 246, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 10%, rgba(34, 211, 238, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 96%, rgba(244, 63, 94, 0.12) 0px, transparent 50%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; transition: transform 0.14s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+    button:active { transform: scale(0.96); }
+    .hidden { display: none !important; }
+
+    /* Top Bar & Connection Drawer */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand-btn { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia), var(--cyan));
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .btn-pill:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-pill.online { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+    .btn-pill.connecting { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+    .btn-pill.error { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af; }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
+    .btn-pill.online .status-dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .btn-pill.connecting .status-dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .btn-pill.error .status-dot { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+    .mp-drawer {
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 28, 0.96);
+    }
+    .mp-drawer-inner {
+      max-width: 1140px; margin: 0 auto; padding: 14px 16px 18px;
+      display: grid; gap: 12px;
+    }
+    .mp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 860px) { .mp-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .mp-grid { grid-template-columns: 1fr; } }
+    .mp-field label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .mp-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mp-checks { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: #cbd5e1; }
+    .mp-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* Presence Strip */
+    .room-strip {
+      max-width: 1140px; width: 100%; margin: 12px auto 0; padding: 0 16px;
+    }
+    .room-strip-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 10px 14px; border-radius: 16px;
+      background: rgba(16, 22, 42, 0.78); border: 1px solid var(--border);
+    }
+    .presence-list { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .player-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .player-score { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .event-ticker { font-size: 0.78rem; color: var(--muted); }
+
+    /* Online Gate Banner */
+    .online-gate {
+      padding: 14px 16px; border-radius: 16px; margin-bottom: 16px;
+      background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fecdd3; font-size: 0.88rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(3, 5, 12, 0.8); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 680px; max-height: 86vh; overflow: auto;
+      padding: 20px; border-radius: 20px;
+      background: #0b1021; border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+    }
+    .sql-box {
+      width: 100%; min-height: 250px; padding: 14px; border-radius: 12px;
+      background: #050814; border: 1px solid var(--border); color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.5;
+    }
+
+    /* Main Layout */
+    main { flex: 1; width: 100%; max-width: 1140px; margin: 0 auto; padding: 18px 16px 48px; }
+    .game-shell { max-width: 740px; margin: 0 auto; }
+    .glass {
+      background: var(--bg-card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+    }
+    .panel { padding: 22px; }
+    .hero { padding: 28px 24px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 18px; }
+    @media (min-width: 720px) { .hero { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .hero-badge {
+      display: inline-flex; padding: 5px 12px; border-radius: 999px;
+      background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .hero h2 { font-size: clamp(1.7rem, 3.8vw, 2.3rem); font-weight: 900; line-height: 1.12; margin-bottom: 8px; }
+    .hero p { color: var(--muted); max-width: 580px; font-size: 0.94rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .game-card {
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-emoji { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.55rem; background: rgba(255,255,255,0.08); }
+    .player-tag { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0; }
+    .game-card h3 { font-size: 1.22rem; font-weight: 800; margin-bottom: 6px; }
+    .game-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 0.78rem; font-weight: 700; }
+
+    /* Controls */
+    .game-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .game-header h2 { font-size: clamp(1.4rem, 3.2vw, 1.85rem); font-weight: 900; }
+    .game-header p { font-size: 0.86rem; color: var(--muted); }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: rgba(255,255,255,0.08); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 18px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.92rem; }
+    .btn-sm { padding: 8px 12px; font-size: 0.82rem; border-radius: 11px; }
+    .btn-lg { width: 100%; padding: 15px 22px; font-size: 1.04rem; }
+    .btn-violet { background: linear-gradient(135deg, #7c3aed, #d946ef); }
+    .btn-cyan { background: linear-gradient(135deg, #0891b2, #2563eb); }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #022c22; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #1e1300; }
+    .btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+    .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 460px) { .btn-row-3 { grid-template-columns: 1fr; } }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .seg-btn { padding: 8px 13px; border-radius: 11px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .seg-btn.active { background: rgba(139,92,246,0.28); border-color: rgba(167,139,250,0.7); color: #fff; }
+    .input-row { display: flex; gap: 8px; }
+    .input { flex: 1; width: 100%; padding: 11px 14px; border-radius: 12px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.14); font-size: 0.92rem; outline: none; }
+    .input:focus { border-color: var(--cyan); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; }
+    .prompt-box {
+      border-radius: 20px; padding: 26px 20px; text-align: center; min-height: 155px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, rgba(20,26,48,0.95), rgba(11,14,28,0.95));
+      border: 1px solid rgba(255,255,255,0.12); margin: 14px 0;
+    }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s linear; }
+    .morph-trail { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .morph-word { padding: 7px 12px; border-radius: 11px; font-weight: 800; letter-spacing: 0.14em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); }
+    .morph-word.start { border-color: var(--cyan); color: var(--cyan); }
+    .morph-word.target { border-color: var(--emerald); color: var(--emerald); }
+    .morph-word.current { background: rgba(139,92,246,0.28); border-color: var(--violet); }
+    .taboo-card { border-radius: 20px; overflow: hidden; border: 1px solid rgba(244,63,94,0.45); background: rgba(12,16,30,0.96); max-width: 380px; margin: 14px auto; text-align: center; }
+    .taboo-head { background: linear-gradient(135deg, #e11d48, #db2777); padding: 18px 14px; }
+    .taboo-list { list-style: none; padding: 16px; display: grid; gap: 8px; font-weight: 700; }
+    .taboo-list li { padding: 6px 10px; border-radius: 9px; background: rgba(255,255,255,0.05); }
+    .wyr-btn { width: 100%; text-align: left; padding: 18px; border-radius: 18px; border: 2px solid rgba(255,255,255,0.12); background: rgba(15,20,38,0.85); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+    .wyr-bar { display: flex; height: 20px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.08); margin: 12px 0 6px; }
+    .vote-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin-top: 10px; }
+    .vote-btn { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 16px); z-index: 100;
+      padding: 11px 18px; border-radius: 13px; background: rgba(15,20,38,0.96);
+      border: 1px solid var(--border-strong); font-size: 0.88rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { text-align: center; padding: 18px 16px 32px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="backBtn" class="btn-pill hidden" onclick="goLobby()" data-i18n="lobby">← Lobby</button>
+        <button class="brand-btn" onclick="goLobby()">
+          <div class="brand-icon">🌐</div>
+          <div>
+            <div class="brand-title">Party Arcade Online</div>
+            <div class="brand-sub" data-i18n="brandSub">8 games • Strictly online via Supabase Realtime</div>
+          </div>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button id="mpToggleBtn" class="btn-pill" onclick="toggleMpDrawer()">
+          <span class="status-dot"></span>
+          <span id="mpStatusLabel">Disconnected</span>
+        </button>
+        <button class="btn-pill" onclick="toggleSqlModal(true)">🗄️ SQL</button>
+        <button class="btn-pill" onclick="toggleLang()" id="langBtn">🇳🇵 नेपाली</button>
+        <button class="btn-pill" onclick="toggleMute()" id="muteBtn" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div id="mpDrawer" class="mp-drawer">
+      <div class="mp-drawer-inner">
+        <div class="mp-grid">
+          <div class="mp-field">
+            <label>Supabase Project URL *</label>
+            <input id="sbUrl" class="input" type="url" required placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="mp-field">
+            <label>Anon / Publishable Key *</label>
+            <input id="sbKey" class="input" type="password" required placeholder="sb_publishable_... or anon key" />
+          </div>
+          <div class="mp-field">
+            <label>Room Code *</label>
+            <div class="input-row">
+              <input id="roomCode" class="input" type="text" maxlength="8" required style="text-transform:uppercase;font-weight:800;letter-spacing:0.12em;" placeholder="ABCD" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="genRoomCode()">🎲</button>
+            </div>
+          </div>
+          <div class="mp-field">
+            <label>Nickname *</label>
+            <input id="nickname" class="input" type="text" maxlength="16" required placeholder="Player" />
+          </div>
+        </div>
+        <div class="mp-footer">
+          <div class="mp-checks">
+            <label><input type="checkbox" id="syncPostgres" checked /> Sync Postgres <code>rooms</code></label>
+            <label><input type="checkbox" id="anonAuth" checked /> Anonymous Auth</label>
+            <button type="button" class="btn-pill" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" id="connectBtn" onclick="connectSupabase()">⚡ Connect Room</button>
+            <button type="button" class="btn btn-rose btn-sm hidden" id="leaveBtn" onclick="leaveSupabase()">✕ Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="sqlModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Supabase SQL Setup">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:1.1rem;font-weight:900;">Supabase RLS-Friendly SQL Setup</h3>
+          <p style="font-size:0.8rem;color:var(--muted);">Enable Anonymous Auth in Supabase, then run this in the SQL Editor.</p>
+        </div>
+        <button class="btn-pill" onclick="toggleSqlModal(false)">✕ Close</button>
+      </div>
+      <textarea id="sqlEditorText" class="sql-box" readonly>create table if not exists public.rooms (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  game_key text not null,
+  state jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.rooms enable row level security;
+
+create policy "rooms_anon_select" on public.rooms
+  for select using (auth.role() in ('anon', 'authenticated'));
+
+create policy "rooms_anon_insert" on public.rooms
+  for insert with check (auth.role() in ('anon', 'authenticated'));
+
+create policy "rooms_anon_update" on public.rooms
+  for update using (auth.role() in ('anon', 'authenticated'))
+  with check (auth.role() in ('anon', 'authenticated'));
+
+alter publication supabase_realtime add table public.rooms;</textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-cyan btn-sm" onclick="copySqlScript()">📋 Copy SQL</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="room-strip">
+    <div class="room-strip-box">
+      <div class="presence-list" id="presenceList"><span class="player-pill">🔌 Disconnected</span></div>
+      <div class="event-ticker" id="eventTicker">Online-only mode: connect to a Supabase room to unlock gameplay.</div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <main>
+    <div id="onlineGateBanner" class="online-gate">
+      <span><strong>Online Connection Required:</strong> Connect to a Supabase Realtime room to play all 8 games with friends.</span>
+      <button class="btn btn-emerald btn-sm" onclick="toggleMpDrawer(true)">⚡ Open Connection</button>
+    </div>
+
+    <!-- LOBBY -->
+    <section id="view-lobby">
+      <div class="glass hero">
+        <div>
+          <span class="hero-badge">🌐 Strictly Online • Supabase Realtime</span>
+          <h2 data-i18n="heroTitle">Play Together on Any Network.</h2>
+          <p data-i18n="heroDesc">Connect with a room code, share the invite link, and play 8 synced group games with live Presence, Broadcast roles, and optional Postgres room state.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-rose" onclick="openGame('impostor')">🕵️ Impostor</button>
+          <button class="btn btn-ghost" onclick="randomGame()">🎲 Random Game</button>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <button class="glass game-card" onclick="openGame('impostor')">
+          <div><div class="card-top"><div class="card-emoji">🕵️</div><span class="player-tag">3–12 Online</span></div><h3>Impostor</h3><p>Private Broadcast role & secret word assignment with live group voting.</p></div>
+          <div class="card-foot"><span style="color:#fb7185;">Social Deduction</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('tod')">
+          <div><div class="card-top"><div class="card-emoji">🔥</div><span class="player-tag">2–12 Online</span></div><h3>Truth or Dare</h3><p>Synced player turns, categories, and animated Truth/Dare prompts.</p></div>
+          <div class="card-foot"><span style="color:#e879f9;">Icebreaker</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('guess')">
+          <div><div class="card-top"><div class="card-emoji">🎯</div><span class="player-tag">2+ Online</span></div><h3>Guess the Number</h3><p>Multiplayer number hunt with live guesses, hot/cold meter, and score sync.</p></div>
+          <div class="card-foot"><span style="color:#22d3ee;">Number Hunt</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('morph')">
+          <div><div class="card-top"><div class="card-emoji">🔤</div><span class="player-tag">2+ Online</span></div><h3>Word Morph</h3><p>Change one letter at a time across the room to reach the target word.</p></div>
+          <div class="card-foot"><span style="color:#a78bfa;">Word Ladder</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('taboo')">
+          <div><div class="card-top"><div class="card-emoji">🚫</div><span class="player-tag">4+ Online</span></div><h3>Taboo</h3><p>Team A vs B scorekeeper, live timer, buzzer, and forbidden word cards.</p></div>
+          <div class="card-foot"><span style="color:#fb7185;">Team Battle</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('scramble')">
+          <div><div class="card-top"><div class="card-emoji">🔀</div><span class="player-tag">2+ Online</span></div><h3>Word Scramble</h3><p>Fast anagram rush with synced timer, hints, and streak points.</p></div>
+          <div class="card-foot"><span style="color:#fbbf24;">Brain Rush</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('charades')">
+          <div><div class="card-top"><div class="card-emoji">🤸</div><span class="player-tag">2+ Online</span></div><h3>Charades</h3><p>Act it out on video/room with live timer and synced round scoring.</p></div>
+          <div class="card-foot"><span style="color:#34d399;">Act It Out</span><span>Play →</span></div>
+        </button>
+        <button class="glass game-card" onclick="openGame('wyr')">
+          <div><div class="card-top"><div class="card-emoji">⚖️</div><span class="player-tag">2+ Online</span></div><h3>Would You Rather</h3><p>Debate two choices and vote live with a real-time split bar.</p></div>
+          <div class="card-foot"><span style="color:#38bdf8;">Group Debate</span><span>Play →</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. IMPOSTOR -->
+    <section id="view-impostor" class="game-shell hidden">
+      <div class="game-header">
+        <div><h2>🕵️ Impostor</h2><p>Crewmates see the secret word; the Impostor only sees the hint.</p></div>
+        <span class="badge" id="impPhaseBadge">Phase: Waiting</span>
+      </div>
+      <div class="glass panel">
+        <div class="seg-group" id="impCatGroup" style="margin-bottom:12px;">
+          <button class="seg-btn active" onclick="setImpCat('places')">Places</button>
+          <button class="seg-btn" onclick="setImpCat('food')">Food</button>
+          <button class="seg-btn" onclick="setImpCat('movies')">Movies</button>
+        </div>
+        <div class="prompt-box">
+          <div id="impRoleLabel" style="font-size:0.8rem;font-weight:800;letter-spacing:0.12em;color:var(--amber);margin-bottom:6px;">NO ACTIVE ROUND</div>
+          <div id="impSecretText" style="font-size:1.75rem;font-weight:900;">Deal a round to receive your private role</div>
+          <div id="impHintText" style="font-size:0.9rem;color:var(--muted);margin-top:8px;"></div>
+        </div>
+        <button class="btn btn-rose btn-lg" onclick="dealImpostorRound()">🎲 Deal Online Round</button>
+        <div style="margin-top:18px;">
+          <div style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Live Vote</div>
+          <div class="vote-grid" id="impVoteGrid"></div>
+          <div id="impVoteSummary" style="margin-top:10px;font-size:0.88rem;color:var(--cyan);font-weight:700;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRUTH OR DARE -->
+    <section id="view-tod" class="game-shell hidden">
+      <div class="game-header"><div><h2>🔥 Truth or Dare</h2><p>Synced turns and prompts across the room.</p></div><span class="badge" id="todTurnBadge">Turn: —</span></div>
+      <div class="glass panel">
+        <div class="seg-group" id="todCatGroup" style="margin-bottom:12px;">
+          <button class="seg-btn active" onclick="setTodCat('classic')">Classic</button>
+          <button class="seg-btn" onclick="setTodCat('funny')">Funny</button>
+          <button class="seg-btn" onclick="setTodCat('bold')">Bold</button>
+        </div>
+        <div class="prompt-box" id="todPromptCard">
+          <div id="todPromptType" style="font-size:0.78rem;font-weight:800;color:#e879f9;margin-bottom:8px;">READY</div>
+          <div id="todPromptText" style="font-size:1.4rem;font-weight:700;">Pick Truth, Dare, or Spin!</div>
+        </div>
+        <div class="btn-row-3" style="margin-bottom:10px;">
+          <button class="btn btn-cyan" onclick="pickTod('truth')">💬 Truth</button>
+          <button class="btn btn-violet" onclick="spinTod()">🎰 Spin</button>
+          <button class="btn btn-rose" onclick="pickTod('dare')">🔥 Dare</button>
+        </div>
+        <button class="btn btn-emerald btn-lg" onclick="nextTodTurn()">✅ Done → Next Online Player</button>
+      </div>
+    </section>
+
+    <!-- 3. GUESS THE NUMBER -->
+    <section id="view-guess" class="game-shell hidden">
+      <div class="game-header"><div><h2>🎯 Guess the Number</h2><p>Shared secret number with live room guesses.</p></div><span class="badge">Attempts: <span id="gAttempts">0</span></span></div>
+      <div class="glass panel">
+        <div class="seg-group" id="gModeGroup" style="margin-bottom:12px;">
+          <button class="seg-btn active" onclick="setGuessMode(50)">1–50</button>
+          <button class="seg-btn" onclick="setGuessMode(100)">1–100</button>
+          <button class="seg-btn" onclick="setGuessMode(500)">1–500</button>
+        </div>
+        <div class="prompt-box">
+          <div id="gRangeLabel" style="font-size:0.78rem;color:var(--muted);font-weight:800;">Range: 1 to 50</div>
+          <div id="gFeedback" style="font-size:1.7rem;font-weight:900;margin:6px 0;">Make your first guess!</div>
+          <div id="gTempLabel" style="font-size:0.88rem;color:var(--cyan);">Temperature meter ready</div>
+          <div class="progress-track" style="max-width:340px;"><div id="gTempBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#38bdf8,#f59e0b,#f43f5e);"></div></div>
+        </div>
+        <div class="input-row" style="margin-bottom:12px;">
+          <input id="gInput" class="input" type="number" placeholder="Enter guess..." onkeydown="if(event.key==='Enter') submitGuess()" />
+          <button class="btn btn-violet" onclick="submitGuess()">Guess</button>
+        </div>
+        <div class="chips" id="gHistory" style="margin-bottom:12px;"></div>
+        <button class="btn btn-ghost btn-lg" onclick="resetGuessGame()">↻ New Secret Number</button>
+      </div>
+    </section>
+
+    <!-- 4. WORD MORPH -->
+    <section id="view-morph" class="game-shell hidden">
+      <div class="game-header"><div><h2>🔤 Word Morph</h2><p>Change 1 letter at a time using valid words.</p></div><span class="badge" id="morphStats">Steps: 0 • Par: 4</span></div>
+      <div class="glass panel">
+        <div class="seg-group" id="morphPuzzleList" style="margin-bottom:12px;"></div>
+        <div class="prompt-box">
+          <div style="display:flex;gap:12px;align-items:center;"><span id="morphStartWord" class="morph-word start">COLD</span><span>→</span><span id="morphTargetWord" class="morph-word target">WARM</span></div>
+          <div id="morphMessage" style="margin-top:12px;font-size:0.9rem;color:var(--muted);">Morph from COLD to WARM.</div>
+        </div>
+        <div class="input-row" style="margin-bottom:12px;">
+          <input id="morphInput" class="input" type="text" maxlength="4" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:0.2em;" placeholder="NEXT WORD" onkeydown="if(event.key==='Enter') submitMorph()" />
+          <button class="btn btn-violet" onclick="submitMorph()">Morph →</button>
+        </div>
+        <div class="morph-trail" id="morphTrail"></div>
+        <div class="btn-row-3">
+          <button class="btn btn-ghost" onclick="undoMorph()">↩ Undo</button>
+          <button class="btn btn-amber" onclick="hintMorph()">💡 Hint</button>
+          <button class="btn btn-ghost" onclick="resetMorph()">↻ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TABOO -->
+    <section id="view-taboo" class="game-shell hidden">
+      <div class="game-header">
+        <div><h2>🚫 Taboo</h2><p>Describe the word without the 5 forbidden words.</p></div>
+        <div style="display:flex;gap:8px;"><span class="badge" id="tabooBadgeA">Team A: 0</span><span class="badge" id="tabooBadgeB">Team B: 0</span></div>
+      </div>
+      <div class="glass panel" style="text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="seg-group" id="tabooDurGroup">
+            <button class="seg-btn" onclick="setTabooDur(30)">30s</button>
+            <button class="seg-btn active" onclick="setTabooDur(60)">60s</button>
+            <button class="seg-btn" onclick="setTabooDur(90)">90s</button>
+          </div>
+          <span class="badge" id="tabooTurnLabel">Active: Team A</span>
+        </div>
+        <div id="tabooTimerText" style="font-size:2.6rem;font-weight:900;margin-top:8px;">60</div>
+        <div class="progress-track"><div id="tabooTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#f43f5e);"></div></div>
+        <div class="taboo-card">
+          <div class="taboo-head"><div style="font-size:0.7rem;font-weight:800;">GUESS THIS WORD</div><div id="tabooWord" style="font-size:2rem;font-weight:900;">PRESS START</div></div>
+          <ul id="tabooForbidden" class="taboo-list"><li>—</li><li>—</li><li>—</li><li>—</li><li>—</li></ul>
+        </div>
+        <div id="tabooStartWrap"><button class="btn btn-rose btn-lg" onclick="startTabooRound()">▶ Start Round</button></div>
+        <div id="tabooPlayWrap" class="btn-row-3 hidden">
+          <button class="btn btn-rose" onclick="tabooAction('buzz')">🚨 Taboo (-1)</button>
+          <button class="btn btn-ghost" onclick="tabooAction('skip')">⏭ Skip</button>
+          <button class="btn btn-emerald" onclick="tabooAction('hit')">✅ Got It (+1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WORD SCRAMBLE -->
+    <section id="view-scramble" class="game-shell hidden">
+      <div class="game-header"><div><h2>🔀 Word Scramble</h2><p>Unscramble the word before time runs out.</p></div><span class="badge">🔥 Streak: <span id="scrStreak">0</span></span></div>
+      <div class="glass panel" style="text-align:center;">
+        <div class="seg-group" id="scrCatGroup" style="justify-content:center;margin-bottom:10px;">
+          <button class="seg-btn active" onclick="setScrCat('general')">General</button>
+          <button class="seg-btn" onclick="setScrCat('food')">Food</button>
+          <button class="seg-btn" onclick="setScrCat('tech')">Tech</button>
+        </div>
+        <div id="scrTimer" style="font-size:2.3rem;font-weight:900;color:var(--amber);">30</div>
+        <div class="progress-track"><div id="scrTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
+        <div class="prompt-box">
+          <div id="scrLetters" style="font-size:2.6rem;font-weight:900;letter-spacing:0.22em;">------</div>
+          <div id="scrHint" style="font-size:0.88rem;color:var(--cyan);margin-top:8px;"></div>
+        </div>
+        <div class="input-row" style="margin-bottom:10px;">
+          <input id="scrInput" class="input" type="text" placeholder="Type word..." style="text-transform:uppercase;text-align:center;font-weight:800;" onkeydown="if(event.key==='Enter') checkScramble()" />
+          <button class="btn btn-amber" onclick="checkScramble()">Check</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="hintScramble()">💡 Hint</button>
+          <button class="btn btn-violet" onclick="nextScramble()">⏭ New Word</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CHARADES -->
+    <section id="view-charades" class="game-shell hidden">
+      <div class="game-header"><div><h2>🤸 Charades</h2><p>Act it out with zero talking.</p></div><span class="badge">Score: <span id="charScore">0</span></span></div>
+      <div class="glass panel" style="text-align:center;">
+        <div class="seg-group" id="charCatGroup" style="justify-content:center;margin-bottom:10px;">
+          <button class="seg-btn active" onclick="setCharCat('movies')">Movies</button>
+          <button class="seg-btn" onclick="setCharCat('actions')">Actions</button>
+          <button class="seg-btn" onclick="setCharCat('animals')">Animals</button>
+        </div>
+        <div id="charTimer" style="font-size:2.5rem;font-weight:900;color:var(--emerald);">60</div>
+        <div class="progress-track"><div id="charTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#22d3ee);"></div></div>
+        <div class="prompt-box">
+          <div id="charCatLabel" style="font-size:0.75rem;font-weight:800;color:var(--emerald);margin-bottom:8px;">MOVIES</div>
+          <div id="charWord" style="font-size:2.3rem;font-weight:900;">Press Start!</div>
+        </div>
+        <div id="charStartWrap"><button class="btn btn-emerald btn-lg" onclick="startCharRound()">▶ Start 60s Round</button></div>
+        <div id="charPlayWrap" class="btn-row hidden">
+          <button class="btn btn-ghost" onclick="charSkip()">⏭ Skip</button>
+          <button class="btn btn-emerald" onclick="charHit()">✅ Got It (+1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. WOULD YOU RATHER -->
+    <section id="view-wyr" class="game-shell hidden">
+      <div class="game-header"><div><h2>⚖️ Would You Rather</h2><p>Vote live and watch the room split update.</p></div><span class="badge">Votes: <span id="wyrTotal">0</span></span></div>
+      <div class="glass panel">
+        <div style="display:grid;gap:10px;">
+          <button class="wyr-btn" onclick="voteWyr('A')"><span id="wyrTextA">Option A</span><span class="badge" id="wyrCountA">0</span></button>
+          <button class="wyr-btn" onclick="voteWyr('B')"><span id="wyrTextB">Option B</span><span class="badge" id="wyrCountB">0</span></button>
+        </div>
+        <div class="wyr-bar">
+          <div id="wyrBarA" style="width:50%;background:#22d3ee;"></div>
+          <div id="wyrBarB" style="width:50%;background:#d946ef;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;margin-bottom:16px;">
+          <span id="wyrPctA">50%</span><span id="wyrPctB">50%</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="resetWyrVotes()">Reset Votes</button>
+          <button class="btn btn-violet" onclick="nextWyr()">Next Question →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Party Arcade Online • Strictly Online via Supabase Realtime</footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const I18N = {
+      en: { lobby: '← Lobby', brandSub: '8 games • Strictly online via Supabase Realtime', heroTitle: 'Play Together on Any Network.', heroDesc: 'Connect with a room code, share the invite link, and play 8 synced group games with live Presence, Broadcast roles, and optional Postgres room state.' },
+      ne: { lobby: '← लबी', brandSub: '८ खेलहरू • Supabase Realtime मार्फत अनलाइन मात्र', heroTitle: 'जुनसुकै नेटवर्कबाट सँगै खेल्नुहोस्।', heroDesc: 'कोठा कोड र लिङ्क मार्फत जोडिनुहोस् र ८ वटा खेल सँगै खेल्नुहोस्।' }
+    };
+    let lang = 'en', muted = false, audioCtx = null;
+
+    function playTone(freq = 520, dur = 0.08, type = 'triangle', vol = 0.12) {
+      if (muted) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    window.toggleMute = () => { muted = !muted; document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊'; };
+    window.toggleLang = () => {
+      lang = lang === 'en' ? 'ne' : 'en';
+      document.getElementById('langBtn').textContent = lang === 'en' ? '🇳🇵 नेपाली' : '🇬🇧 EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    /* Navigation & Online Gate */
+    const VIEWS = ['lobby', 'impostor', 'tod', 'guess', 'morph', 'taboo', 'scramble', 'charades', 'wyr'];
+    let tabooTimerId = null, scrTimerId = null, charTimerId = null;
+    function stopTimers() { clearInterval(tabooTimerId); clearInterval(scrTimerId); clearInterval(charTimerId); }
+
+    window.openGame = function openGame(id, fromRemote = false) {
+      if (id !== 'lobby' && !requireOnline()) return;
+      stopTimers();
+      VIEWS.forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.getElementById('backBtn').classList.toggle('hidden', id === 'lobby');
+      if (id === 'impostor') renderImpVotes();
+      if (id === 'scramble' && !scrCurrentWord) nextScramble();
+      if (id === 'wyr' && !wyrLoaded) nextWyr();
+      if (!fromRemote && id !== 'lobby') broadcastEvent('open_game', { game: id });
+    };
+    window.goLobby = () => openGame('lobby');
+    window.randomGame = () => {
+      if (!requireOnline()) return;
+      const list = ['impostor', 'tod', 'guess', 'morph', 'taboo', 'scramble', 'charades', 'wyr'];
+      openGame(list[Math.floor(Math.random() * list.length)]);
+    };
+
+    /* Supabase Realtime (Strictly Online) */
+    let sbClient = null, sbChannel = null, connectedRoom = null;
+    let connStatus = 'disconnected';
+    const clientId = crypto.randomUUID().slice(0, 6);
+    const scores = {};
+    let presencePlayers = [];
+
+    function setConnectionStatus(status, label) {
+      connStatus = status;
+      const btn = document.getElementById('mpToggleBtn');
+      btn.classList.remove('online', 'connecting', 'error');
+      if (status === 'connected') btn.classList.add('online');
+      if (status === 'connecting') btn.classList.add('connecting');
+      if (status === 'error') btn.classList.add('error');
+      document.getElementById('mpStatusLabel').textContent = label;
+      document.getElementById('onlineGateBanner').classList.toggle('hidden', status === 'connected');
+    }
+
+    function requireOnline() {
+      if (connStatus === 'connected' && sbChannel && connectedRoom) return true;
+      showToast('Connect to a Supabase room first');
+      toggleMpDrawer(true);
+      return false;
+    }
+
+    window.toggleMpDrawer = (forceOpen) => {
+      const d = document.getElementById('mpDrawer');
+      if (forceOpen === true) d.classList.remove('hidden');
+      else d.classList.toggle('hidden');
+    };
+    window.toggleSqlModal = (open) => document.getElementById('sqlModal').classList.toggle('hidden', !open);
+    window.copySqlScript = () => {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('sqlEditorText').value;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('🗄️ SQL copied!'); } catch {}
+      document.body.removeChild(ta);
+    };
+    window.genRoomCode = () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      document.getElementById('roomCode').value = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    };
+    window.copyInviteLink = () => {
+      const code = (document.getElementById('roomCode').value || '').trim().toUpperCase();
+      if (!code) return showToast('Enter a room code first');
+      const u = new URL(window.location.href); u.searchParams.set('room', code);
+      const ta = document.createElement('textarea'); ta.value = u.toString();
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('🔗 Invite link copied!'); } catch {}
+      document.body.removeChild(ta);
+    };
+
+    function getNick() { return (document.getElementById('nickname').value || '').trim(); }
+    function addScore(nick, delta) { if (nick) { scores[nick] = (scores[nick] || 0) + delta; renderPresence(); } }
+    function setTicker(msg) { document.getElementById('eventTicker').textContent = msg; }
+    function renderPresence() {
+      if (connStatus !== 'connected') {
+        document.getElementById('presenceList').innerHTML = `<span class="player-pill">🔌 ${connStatus.toUpperCase()}</span>`;
+        return;
+      }
+      const me = getNick();
+      const list = [...new Set(presencePlayers.length ? presencePlayers : [me])];
+      document.getElementById('presenceList').innerHTML = list.map(p =>
+        `<span class="player-pill">${p === me ? '⭐ ' : '👤 '}${escapeHtml(p)} <span class="player-score">${scores[p] || 0}</span></span>`
+      ).join('');
+    }
+
+    async function persistRoomState(gameKey, patch) {
+      if (!requireOnline() || !document.getElementById('syncPostgres').checked) return;
+      const { error } = await sbClient.from('rooms').upsert(
+        { code: connectedRoom, game_key: gameKey, state: patch, updated_at: new Date().toISOString() },
+        { onConflict: 'code' }
+      );
+      if (error) { setConnectionStatus('error', 'Sync Error'); setTicker('Postgres error: ' + error.message); }
+    }
+
+    function broadcastEvent(type, data) {
+      if (!requireOnline()) return;
+      const nick = getNick();
+      setTicker(`${nick}: ${type}`);
+      sbChannel.send({ type: 'broadcast', event: 'game_action', payload: { type, data, sender: nick, at: Date.now() } });
+    }
+
+    window.connectSupabase = async function connectSupabase() {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbKey').value.trim();
+      const code = (document.getElementById('roomCode').value || '').trim().toUpperCase();
+      const nick = getNick();
+      if (!url || !key || !code || !nick) {
+        setConnectionStatus('error', 'Missing Fields');
+        return showToast('Enter Supabase URL, Key, Room Code, and Nickname');
+      }
+      setConnectionStatus('connecting', `Connecting ${code}...`);
+      setTicker(`Connecting to Supabase room ${code}...`);
+      try {
+        await leaveSupabase(true);
+        sbClient = createClient(url, key);
+        if (document.getElementById('anonAuth').checked) {
+          const { error: authErr } = await sbClient.auth.signInAnonymously();
+          if (authErr) throw authErr;
+        }
+        if (document.getElementById('syncPostgres').checked) {
+          const { data, error: roomErr } = await sbClient.from('rooms').select('*').eq('code', code).maybeSingle();
+          if (roomErr) throw roomErr;
+          if (data?.state) applyRemoteState(data.state);
+        }
+        connectedRoom = code;
+        sbChannel = sbClient.channel(`arcade:${code}`, { config: { presence: { key: `${nick}-${clientId}` } } });
+        sbChannel
+          .on('presence', { event: 'sync' }, () => {
+            presencePlayers = Object.values(sbChannel.presenceState()).flat().map(p => p.nickname);
+            renderPresence();
+          })
+          .on('broadcast', { event: 'game_action' }, ({ payload }) => {
+            if (!payload || payload.sender === nick) return;
+            handleRemoteEvent(payload);
+          })
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `code=eq.${code}` }, (p) => {
+            if (p.new?.state) applyRemoteState(p.new.state);
+          })
+          .subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              await sbChannel.track({ nickname: nick, joinedAt: Date.now() });
+              setConnectionStatus('connected', `Connected • ${code}`);
+              document.getElementById('connectBtn').classList.add('hidden');
+              document.getElementById('leaveBtn').classList.remove('hidden');
+              document.getElementById('mpDrawer').classList.add('hidden');
+              renderPresence();
+              setTicker(`Connected to room ${code} as ${nick}`);
+              showToast(`🌐 Connected to room ${code}`);
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              setConnectionStatus('error', 'Error');
+              setTicker(`Realtime ${status.toLowerCase()}`);
+            }
+          });
+      } catch (err) {
+        setConnectionStatus('error', 'Error');
+        setTicker('Connection failed: ' + (err?.message || 'check credentials & SQL'));
+        showToast('Failed to connect to Supabase');
+      }
+    };
+
+    window.leaveSupabase = async function leaveSupabase(silent = false) {
+      try { if (sbChannel) { await sbChannel.untrack(); await sbClient.removeChannel(sbChannel); } } catch {}
+      sbChannel = null; sbClient = null; connectedRoom = null; presencePlayers = [];
+      setConnectionStatus('disconnected', 'Disconnected');
+      document.getElementById('connectBtn').classList.remove('hidden');
+      document.getElementById('leaveBtn').classList.add('hidden');
+      renderPresence();
+      if (!silent) { setTicker('Disconnected from Supabase Realtime.'); showToast('Disconnected'); }
+    };
+
+    /* Impostor */
+    const IMP_BANK = {
+      places: [{ word: 'Airport', hint: 'Security & gates' }, { word: 'Library', hint: 'Quiet shelves' }, { word: 'Beach', hint: 'Waves & sand' }],
+      food: [{ word: 'Pizza', hint: 'Slices & oven' }, { word: 'Sushi', hint: 'Rice & roll' }, { word: 'Burger', hint: 'Bun & patty' }],
+      movies: [{ word: 'Titanic', hint: 'Ocean voyage' }, { word: 'Inception', hint: 'Dreams within dreams' }, { word: 'Avatar', hint: 'Pandora' }]
+    };
+    let impCat = 'places', impRound = null, impVotes = {};
+
+    window.setImpCat = (c) => {
+      if (!requireOnline()) return;
+      impCat = c;
+      document.querySelectorAll('#impCatGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === c));
+    };
+
+    function renderImpBriefing() {
+      const me = getNick();
+      if (!impRound) {
+        document.getElementById('impRoleLabel').textContent = 'NO ACTIVE ROUND';
+        document.getElementById('impSecretText').textContent = 'Deal a round to receive your private role';
+        document.getElementById('impHintText').textContent = '';
+        return;
+      }
+      const isImp = impRound.assignments?.[me] === 'impostor';
+      document.getElementById('impRoleLabel').textContent = isImp ? '🕵️ YOU ARE THE IMPOSTOR' : '✅ CREWMATE';
+      document.getElementById('impRoleLabel').style.color = isImp ? 'var(--rose)' : 'var(--emerald)';
+      document.getElementById('impSecretText').textContent = isImp ? 'Blend in without knowing the word!' : `Secret Word: ${impRound.word}`;
+      document.getElementById('impHintText').textContent = `Category: ${impRound.cat.toUpperCase()} • Hint: ${impRound.hint}`;
+    }
+
+    function renderImpVotes() {
+      const roster = [...new Set([getNick(), ...presencePlayers].filter(Boolean))];
+      const counts = {};
+      Object.values(impVotes).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      document.getElementById('impVoteGrid').innerHTML = roster.map(p =>
+        `<button class="vote-btn" onclick="castImpVote('${escapeHtml(p)}')"><span>${escapeHtml(p)}</span><span class="badge">${counts[p] || 0}</span></button>`
+      ).join('');
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('impVoteSummary').textContent = entries.length ? `Leading: ${entries[0][0]} (${entries[0][1]} votes)` : 'No votes yet';
+    }
+
+    window.dealImpostorRound = () => {
+      if (!requireOnline()) return;
+      const roster = [...new Set([getNick(), ...presencePlayers].filter(Boolean))];
+      if (roster.length < 2) return showToast('Need at least 2 players in the room');
+      const entry = IMP_BANK[impCat][Math.floor(Math.random() * IMP_BANK[impCat].length)];
+      const impostor = roster[Math.floor(Math.random() * roster.length)];
+      impRound = { id: Date.now(), cat: impCat, word: entry.word, hint: entry.hint, impostor, assignments: Object.fromEntries(roster.map(p => [p, p === impostor ? 'impostor' : 'crew'])) };
+      impVotes = {};
+      document.getElementById('impPhaseBadge').textContent = 'Phase: Discuss';
+      renderImpBriefing(); renderImpVotes();
+      broadcastEvent('imp_deal', { round: impRound });
+      persistRoomState('impostor', { impostor: { round: impRound, votes: impVotes } });
+      playTone(620);
+    };
+
+    window.castImpVote = (target) => {
+      if (!requireOnline() || !impRound) return;
+      const me = getNick();
+      impVotes[me] = target;
+      renderImpVotes();
+      broadcastEvent('imp_vote', { voter: me, target });
+      persistRoomState('impostor', { impostor: { round: impRound, votes: impVotes } });
+      playTone(540);
+    };
+
+    /* Truth or Dare */
+    const TOD_DATA = {
+      classic: { truth: ['Most embarrassing song on your playlist?', 'Worst gift you ever received?'], dare: ['Do your best impression of someone here.', 'Hold a plank for 20s.'] },
+      funny: { truth: ['Funniest autocorrect fail?', 'Weirdest dream you remember?'], dare: ['Talk like a movie trailer voice for 30s.', 'Slow-motion walk across the room.'] },
+      bold: { truth: ['Biggest white lie this month?', 'Who survives a zombie apocalypse first?'], dare: ['Pitch a terrible invention with 100% confidence.', 'No smiling for 20s.'] }
+    };
+    let todCat = 'classic', todTurn = 0;
+    window.setTodCat = (c) => { if (!requireOnline()) return; todCat = c; document.querySelectorAll('#todCatGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === c)); };
+    window.pickTod = (type, remoteText) => {
+      if (!remoteText && !requireOnline()) return;
+      const pool = TOD_DATA[todCat][type];
+      const text = remoteText || pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('todPromptType').textContent = type.toUpperCase();
+      document.getElementById('todPromptText').textContent = text;
+      if (!remoteText) broadcastEvent('tod_prompt', { type, text });
+      playTone(type === 'truth' ? 540 : 420);
+    };
+    window.spinTod = () => { if (requireOnline()) pickTod(Math.random() < 0.5 ? 'truth' : 'dare'); };
+    window.nextTodTurn = () => {
+      if (!requireOnline()) return;
+      const roster = [...new Set([getNick(), ...presencePlayers].filter(Boolean))];
+      if (!roster.length) return;
+      todTurn = (todTurn + 1) % roster.length;
+      document.getElementById('todTurnBadge').textContent = 'Turn: ' + roster[todTurn];
+      broadcastEvent('tod_turn', { turn: todTurn, player: roster[todTurn] });
+    };
+
+    /* Guess the Number */
+    let gMax = 50, gSecret = 25, gAttempts = 0;
+    window.setGuessMode = (max) => { if (requireOnline()) { gMax = max; document.querySelectorAll('#gModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent === `1–${max}`)); resetGuessGame(); } };
+    window.resetGuessGame = () => {
+      if (!requireOnline()) return;
+      gSecret = Math.floor(Math.random() * gMax) + 1; gAttempts = 0;
+      document.getElementById('gRangeLabel').textContent = `Range: 1 to ${gMax}`;
+      document.getElementById('gFeedback').textContent = 'Make your first guess!';
+      document.getElementById('gAttempts').textContent = '0'; document.getElementById('gHistory').innerHTML = '';
+      broadcastEvent('guess_reset', { max: gMax, secret: gSecret });
+    };
+    window.submitGuess = () => {
+      if (!requireOnline()) return;
+      const inp = document.getElementById('gInput');
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 1 || val > gMax) return showToast(`Enter 1–${gMax}`);
+      inp.value = ''; gAttempts++;
+      document.getElementById('gAttempts').textContent = gAttempts;
+      const diff = Math.abs(val - gSecret);
+      document.getElementById('gTempBar').style.width = Math.max(5, Math.min(100, Math.round((1 - diff / gMax) * 100))) + '%';
+      const msg = val === gSecret ? `🎉 ${getNick()} got ${gSecret}!` : (val < gSecret ? '↑ Higher!' : '↓ Lower!');
+      document.getElementById('gFeedback').textContent = msg;
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = `${getNick()}: ${val}`;
+      document.getElementById('gHistory').appendChild(chip);
+      if (val === gSecret) addScore(getNick(), 2);
+      broadcastEvent('guess_try', { val, msg, won: val === gSecret });
+      playTone(val === gSecret ? 780 : 440);
+    };
+
+    /* Word Morph */
+    const MORPH_PUZZLES = [
+      { start: 'COLD', target: 'WARM', path: ['COLD', 'CORD', 'CARD', 'WARD', 'WARM'] },
+      { start: 'CAT', target: 'DOG', path: ['CAT', 'COT', 'COG', 'DOG'] },
+      { start: 'HEAD', target: 'TAIL', path: ['HEAD', 'HEAL', 'TEAL', 'TELL', 'TALL', 'TAIL'] }
+    ];
+    const MORPH_DICT = new Set(['COLD','CORD','CARD','WARD','WARM','CAT','COT','COG','DOG','HEAD','HEAL','TEAL','TELL','TALL','TAIL','BAT','COT','DOT','HOT','LOT','POT']);
+    MORPH_PUZZLES.forEach(p => p.path.forEach(w => MORPH_DICT.add(w)));
+    let morphIdx = 0, morphTrail = ['COLD'];
+    function renderMorph() {
+      const p = MORPH_PUZZLES[morphIdx];
+      document.getElementById('morphPuzzleList').innerHTML = MORPH_PUZZLES.map((x, i) => `<button class="seg-btn ${i===morphIdx?'active':''}" onclick="loadMorph(${i})">${x.start}→${x.target}</button>`).join('');
+      document.getElementById('morphStartWord').textContent = p.start; document.getElementById('morphTargetWord').textContent = p.target;
+      document.getElementById('morphStats').textContent = `Steps: ${morphTrail.length - 1} • Par: ${p.path.length - 1}`;
+      document.getElementById('morphTrail').innerHTML = morphTrail.map((w, i) => `${i>0?'→':''}<span class="morph-word ${i===morphTrail.length-1?'current':''}">${w}</span>`).join('');
+    }
+    window.loadMorph = (i) => { if (!requireOnline()) return; morphIdx = i; morphTrail = [MORPH_PUZZLES[i].start]; renderMorph(); broadcastEvent('morph_sync', { idx: morphIdx, trail: morphTrail }); };
+    window.submitMorph = () => {
+      if (!requireOnline()) return;
+      const p = MORPH_PUZZLES[morphIdx], cur = morphTrail[morphTrail.length - 1];
+      const next = document.getElementById('morphInput').value.trim().toUpperCase();
+      let diff = 0; for (let i = 0; i < cur.length; i++) if (cur[i] !== next[i]) diff++;
+      if (next.length !== cur.length || diff !== 1 || !MORPH_DICT.has(next)) return showToast('Invalid 1-letter word');
+      morphTrail.push(next); document.getElementById('morphInput').value = ''; renderMorph();
+      if (next === p.target) { addScore(getNick(), 3); showToast('🎉 Solved!'); }
+      broadcastEvent('morph_sync', { idx: morphIdx, trail: morphTrail });
+      playTone(620);
+    };
+    window.undoMorph = () => { if (requireOnline() && morphTrail.length > 1) { morphTrail.pop(); renderMorph(); broadcastEvent('morph_sync', { idx: morphIdx, trail: morphTrail }); } };
+    window.hintMorph = () => { const p = MORPH_PUZZLES[morphIdx], pos = p.path.indexOf(morphTrail[morphTrail.length - 1]); if (pos >= 0 && pos < p.path.length - 1) showToast(`Hint: ${p.path[pos + 1]}`); };
+    window.resetMorph = () => loadMorph(morphIdx);
+
+    /* Taboo */
+    const TABOO_DECK = [
+      { word: 'COFFEE', taboo: ['Bean', 'Morning', 'Drink', 'Caffeine', 'Hot'] },
+      { word: 'PIZZA', taboo: ['Cheese', 'Slice', 'Oven', 'Italy', 'Crust'] },
+      { word: 'AIRPLANE', taboo: ['Fly', 'Wing', 'Pilot', 'Airport', 'Sky'] }
+    ];
+    let tabooDur = 60, tabooTeam = 'A', tabooScore = { A: 0, B: 0 };
+    window.setTabooDur = (s) => { tabooDur = s; document.querySelectorAll('#tabooDurGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent === s + 's')); document.getElementById('tabooTimerText').textContent = s; };
+    function nextTabooCard() { const c = TABOO_DECK[Math.floor(Math.random() * TABOO_DECK.length)]; document.getElementById('tabooWord').textContent = c.word; document.getElementById('tabooForbidden').innerHTML = c.taboo.map(w => `<li>${w}</li>`).join(''); }
+    window.startTabooRound = () => {
+      if (!requireOnline()) return;
+      let left = tabooDur; nextTabooCard();
+      document.getElementById('tabooStartWrap').classList.add('hidden'); document.getElementById('tabooPlayWrap').classList.remove('hidden');
+      broadcastEvent('taboo_start', { team: tabooTeam, dur: tabooDur });
+      clearInterval(tabooTimerId);
+      tabooTimerId = setInterval(() => {
+        left--; document.getElementById('tabooTimerText').textContent = left; document.getElementById('tabooTimerBar').style.width = ((left / tabooDur) * 100) + '%';
+        if (left <= 0) { clearInterval(tabooTimerId); tabooTeam = tabooTeam === 'A' ? 'B' : 'A'; document.getElementById('tabooTurnLabel').textContent = 'Active: Team ' + tabooTeam; document.getElementById('tabooStartWrap').classList.remove('hidden'); document.getElementById('tabooPlayWrap').classList.add('hidden'); }
+      }, 1000);
+    };
+    window.tabooAction = (act) => {
+      if (!requireOnline()) return;
+      if (act === 'hit') { tabooScore[tabooTeam]++; addScore(getNick(), 1); }
+      if (act === 'buzz') tabooScore[tabooTeam] = Math.max(0, tabooScore[tabooTeam] - 1);
+      document.getElementById('tabooBadgeA').textContent = 'Team A: ' + tabooScore.A;
+      document.getElementById('tabooBadgeB').textContent = 'Team B: ' + tabooScore.B;
+      nextTabooCard(); broadcastEvent('taboo_score', { score: tabooScore });
+    };
+
+    /* Scramble */
+    const SCR_DATA = { general: ['PLANET', 'GUITAR', 'CASTLE'], food: ['BANANA', 'BURGER', 'WAFFLE'], tech: ['PYTHON', 'LAPTOP', 'SERVER'] };
+    let scrCat = 'general', scrWord = '', scrCurrentWord = '', scrStreak = 0;
+    window.setScrCat = (c) => { if (requireOnline()) { scrCat = c; nextScramble(); } };
+    window.nextScramble = () => {
+      if (!requireOnline()) return;
+      const pool = SCR_DATA[scrCat]; scrCurrentWord = pool[Math.floor(Math.random() * pool.length)]; scrWord = scrCurrentWord;
+      document.getElementById('scrLetters').textContent = scrCurrentWord.split('').sort(() => Math.random() - 0.5).join('');
+      let left = 30; clearInterval(scrTimerId);
+      scrTimerId = setInterval(() => { left--; document.getElementById('scrTimer').textContent = left; document.getElementById('scrTimerBar').style.width = ((left / 30) * 100) + '%'; if (left <= 0) clearInterval(scrTimerId); }, 1000);
+    };
+    window.checkScramble = () => {
+      if (!requireOnline()) return;
+      if (document.getElementById('scrInput').value.trim().toUpperCase() === scrCurrentWord) {
+        scrStreak++; document.getElementById('scrStreak').textContent = scrStreak; addScore(getNick(), 1);
+        document.getElementById('scrInput').value = ''; broadcastEvent('scr_win', { word: scrCurrentWord }); nextScramble(); playTone(760);
+      } else showToast('Try again');
+    };
+    window.hintScramble = () => { if (scrCurrentWord) document.getElementById('scrHint').textContent = `Starts with ${scrCurrentWord[0]}`; };
+
+    /* Charades */
+    const CHAR_DATA = { movies: ['Titanic', 'Inception', 'Frozen'], actions: ['Climbing a Ladder', 'Baking a Cake'], animals: ['Penguin', 'Kangaroo'] };
+    let charCat = 'movies', charScore = 0;
+    window.setCharCat = (c) => { if (requireOnline()) { charCat = c; document.getElementById('charCatLabel').textContent = c.toUpperCase(); document.getElementById('charWord').textContent = CHAR_DATA[c][Math.floor(Math.random() * CHAR_DATA[c].length)]; } };
+    window.startCharRound = () => {
+      if (!requireOnline()) return;
+      let left = 60; window.setCharCat(charCat);
+      document.getElementById('charStartWrap').classList.add('hidden'); document.getElementById('charPlayWrap').classList.remove('hidden');
+      clearInterval(charTimerId);
+      charTimerId = setInterval(() => { left--; document.getElementById('charTimer').textContent = left; document.getElementById('charTimerBar').style.width = ((left / 60) * 100) + '%'; if (left <= 0) { clearInterval(charTimerId); document.getElementById('charStartWrap').classList.remove('hidden'); document.getElementById('charPlayWrap').classList.add('hidden'); } }, 1000);
+    };
+    window.charHit = () => { if (requireOnline()) { charScore++; document.getElementById('charScore').textContent = charScore; addScore(getNick(), 1); window.setCharCat(charCat); } };
+    window.charSkip = () => { if (requireOnline()) window.setCharCat(charCat); };
+
+    /* Would You Rather */
+    const WYR_DATA = [['Fly anywhere', 'Teleport once a week'], ['Never sleep', 'Never pay for food']];
+    let wyrIdx = 0, wyrVotes = { A: 0, B: 0 }, wyrLoaded = false;
+    function renderWyr() {
+      const total = wyrVotes.A + wyrVotes.B, pA = total ? Math.round((wyrVotes.A / total) * 100) : 50, pB = 100 - pA;
+      document.getElementById('wyrCountA').textContent = wyrVotes.A; document.getElementById('wyrCountB').textContent = wyrVotes.B;
+      document.getElementById('wyrTotal').textContent = total; document.getElementById('wyrBarA').style.width = pA + '%'; document.getElementById('wyrBarB').style.width = pB + '%';
+      document.getElementById('wyrPctA').textContent = pA + '%'; document.getElementById('wyrPctB').textContent = pB + '%';
+    }
+    window.voteWyr = (side) => { if (requireOnline()) { wyrVotes[side]++; renderWyr(); broadcastEvent('wyr_vote', { side }); } };
+    window.resetWyrVotes = () => { if (requireOnline()) { wyrVotes = { A: 0, B: 0 }; renderWyr(); } };
+    window.nextWyr = () => { if (requireOnline()) { wyrLoaded = true; const q = WYR_DATA[wyrIdx++ % WYR_DATA.length]; document.getElementById('wyrTextA').textContent = q[0]; document.getElementById('wyrTextB').textContent = q[1]; wyrVotes = { A: 0, B: 0 }; renderWyr(); } };
+
+    /* Remote Event & State Handlers */
+    function handleRemoteEvent(payload) {
+      setTicker(`${payload.sender}: ${payload.type}`);
+      const d = payload.data || {};
+      if (payload.type === 'open_game' && d.game) openGame(d.game, true);
+      if (payload.type === 'imp_deal') { impRound = d.round; impVotes = {}; document.getElementById('impPhaseBadge').textContent = 'Phase: Discuss'; renderImpBriefing(); renderImpVotes(); }
+      if (payload.type === 'imp_vote') { impVotes[d.voter] = d.target; renderImpVotes(); }
+      if (payload.type === 'tod_prompt') pickTod(d.type, d.text);
+      if (payload.type === 'tod_turn') document.getElementById('todTurnBadge').textContent = 'Turn: ' + d.player;
+      if (payload.type === 'guess_reset') { gMax = d.max; gSecret = d.secret; gAttempts = 0; document.getElementById('gAttempts').textContent = '0'; document.getElementById('gHistory').innerHTML = ''; }
+      if (payload.type === 'guess_try') { document.getElementById('gFeedback').textContent = d.msg; const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = `${payload.sender}: ${d.val}`; document.getElementById('gHistory').appendChild(chip); if (d.won) addScore(payload.sender, 2); }
+      if (payload.type === 'morph_sync') { morphIdx = d.idx; morphTrail = d.trail; renderMorph(); }
+      if (payload.type === 'taboo_score') { tabooScore = d.score; document.getElementById('tabooBadgeA').textContent = 'Team A: ' + tabooScore.A; document.getElementById('tabooBadgeB').textContent = 'Team B: ' + tabooScore.B; }
+      if (payload.type === 'scr_win') addScore(payload.sender, 1);
+      if (payload.type === 'wyr_vote') { wyrVotes[d.side]++; renderWyr(); }
+    }
+
+    function applyRemoteState(st) {
+      if (st?.impostor?.round) {
+        impRound = st.impostor.round;
+        impVotes = st.impostor.votes || {};
+        document.getElementById('impPhaseBadge').textContent = 'Phase: Discuss';
+        renderImpBriefing(); renderImpVotes();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const roomParam = new URLSearchParams(window.location.search).get('room');
+      if (roomParam) document.getElementById('roomCode').value = roomParam.toUpperCase();
+      else genRoomCode();
+      setConnectionStatus('disconnected', 'Disconnected');
+      renderMorph(); renderImpBriefing(); renderImpVotes(); renderPresence();
+    });
+  </script>
+</body>
+</html>
