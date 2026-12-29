@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Party Arcade — Group Party Games Hub</title>
+  <!-- Optional Google Fonts for sleek typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (100% Self-Contained, No External Frameworks)
+    ===================================================================== */
+    :root {
+      --bg: #070913;
+      --bg-card: rgba(16, 21, 38, 0.78);
+      --bg-card-solid: #101526;
+      --bg-input: rgba(9, 12, 24, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(167, 139, 250, 0.38);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --violet: #8b5cf6;
+      --fuchsia: #d946ef;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 8% 8%, rgba(139, 92, 246, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 12%, rgba(34, 211, 238, 0.18) 0px, transparent 45%),
+        radial-gradient(at 50% 96%, rgba(244, 63, 94, 0.13) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', 'Inter', sans-serif;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       PERSISTENT TOP BAR
+    ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: rgba(7, 9, 19, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.42);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #ddd6fe, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .brand-sub { display: block; }
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* =====================================================================
+       LAYOUT & GLASS CARDS
+    ===================================================================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .game-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      animation: fadeUp 0.3s ease-out forwards;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .panel { padding: 18px; }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes cardFlip {
+      0% { transform: rotateY(90deg) scale(0.95); opacity: 0.3; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    .pop-anim { animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .flip-anim { animation: cardFlip 0.42s ease-out forwards; }
+
+    /* =====================================================================
+       LOBBY HERO & GRID
+    ===================================================================== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 720px) {
+      .hero {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 0.96rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 50px rgba(139, 92, 246, 0.2);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-emoji {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .player-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .game-card h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .game-card p {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .play-chip {
+      padding: 6px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* =====================================================================
+       COMMON UI CONTROLS
+    ===================================================================== */
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .game-header h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .btn-lg {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1.08rem;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-violet { background: linear-gradient(135deg, #7c3aed, #d946ef); box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35); }
+    .btn-cyan { background: linear-gradient(135deg, #0891b2, #2563eb); box-shadow: 0 8px 24px rgba(6, 182, 212, 0.3); }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3); color: #022c22; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3); color: #1e1300; }
+    .btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .btn-row-3 { grid-template-columns: 1fr; }
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 8px 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .seg-btn.active {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: rgba(167, 139, 250, 0.7);
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input {
+      flex: 1;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .chip button {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding-left: 2px;
+    }
+
+    .chip button:hover { color: var(--rose); }
+
+    .prompt-box {
+      border-radius: 22px;
+      padding: 32px 22px;
+      background: linear-gradient(145deg, rgba(20, 26, 48, 0.95), rgba(11, 14, 28, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 18px 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 18px 0;
+    }
+
+    /* Word Morph specific */
+    .morph-trail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .morph-word {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      font-size: 1.05rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .morph-word.start { border-color: var(--cyan); color: var(--cyan); }
+    .morph-word.target { border-color: var(--emerald); color: var(--emerald); }
+    .morph-word.current { background: rgba(139, 92, 246, 0.28); border-color: var(--violet); color: #fff; }
+
+    /* Would You Rather split bar */
+    .wyr-btn {
+      width: 100%;
+      text-align: left;
+      padding: 22px 20px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 20, 38, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .wyr-btn.opt-a:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
+    .wyr-btn.opt-b:hover { border-color: var(--fuchsia); background: rgba(217, 70, 239, 0.12); }
+
+    .wyr-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 14px 0 8px;
+    }
+
+    /* Taboo Card */
+    .taboo-card {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(12, 16, 30, 0.96);
+      max-width: 390px;
+      margin: 16px auto;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .taboo-head {
+      background: linear-gradient(135deg, #e11d48, #db2777);
+      padding: 22px 16px;
+    }
+
+    .taboo-list {
+      list-style: none;
+      padding: 18px 20px 22px;
+      display: grid;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .taboo-list li {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 90;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(15, 20, 38, 0.96);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PERSISTENT TOP BAR ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="backBtn" class="btn-pill hidden" onclick="goLobby()" aria-label="Back to Lobby">
+          ← Lobby
+        </button>
+        <button class="brand-btn" onclick="goLobby()">
+          <div class="brand-icon">🕹️</div>
+          <div>
+            <div class="brand-title">Party Arcade</div>
+            <div class="brand-sub">7 instant group games • 100% offline</div>
+          </div>
+        </button>
+      </div>
+
+      <button id="muteBtn" class="icon-btn" onclick="toggleMute()" title="Toggle Sound" aria-label="Toggle Sound">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main>
+
+    <!-- ==================== LOBBY VIEW ==================== -->
+    <section id="view-lobby">
+      <div class="glass hero">
+        <div>
+          <span class="hero-badge">⚡ Zero Setup • Pass & Play</span>
+          <h2>One Screen.<br>Seven Party Classics.</h2>
+          <p>Jump into Truth or Dare, Guess the Number, Word Morph, Taboo, Word Scramble, Charades, and Would You Rather — built for phones, tablets, and big rooms.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-violet" onclick="openGame('tod')">🔥 Start Truth or Dare</button>
+          <button class="btn btn-ghost" onclick="randomGame()">🎲 Surprise Me</button>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- 1. Truth or Dare -->
+        <button class="glass game-card" onclick="openGame('tod')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(217,70,239,0.18);">🔥</div>
+              <span class="player-tag">2–12 Players</span>
+            </div>
+            <h3>Truth or Dare</h3>
+            <p>Classic, Funny & Bold categories, player turn tracker, and animated card spin.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#e879f9;">Icebreaker</span>
+            <span class="play-chip" style="background:#a21caf;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 2. Guess the Number -->
+        <button class="glass game-card" onclick="openGame('guess')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(34,211,238,0.18);">🎯</div>
+              <span class="player-tag">1–2+ Players</span>
+            </div>
+            <h3>Guess the Number</h3>
+            <p>Easy, Medium, Hard & Pass-and-Play mode with hot/cold meter and guess history.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#22d3ee;">Number Hunt</span>
+            <span class="play-chip" style="background:#0891b2;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 3. Word Morph -->
+        <button class="glass game-card" onclick="openGame('morph')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(139,92,246,0.22);">🔤</div>
+              <span class="player-tag">1+ Players</span>
+            </div>
+            <h3>Word Morph</h3>
+            <p>Transform one word into another by changing one letter at a time! Built-in dictionary.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#a78bfa;">Word Ladder</span>
+            <span class="play-chip" style="background:#7c3aed;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 4. Taboo -->
+        <button class="glass game-card" onclick="openGame('taboo')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(244,63,94,0.2);">🚫</div>
+              <span class="player-tag">4+ Players</span>
+            </div>
+            <h3>Taboo</h3>
+            <p>Team A vs B scorekeeper, custom 30/60/90s timer, buzzer, and 5 forbidden words per card.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#fb7185;">Team Battle</span>
+            <span class="play-chip" style="background:#e11d48;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 5. Word Scramble -->
+        <button class="glass game-card" onclick="openGame('scramble')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(245,158,11,0.2);">🔀</div>
+              <span class="player-tag">1+ Players</span>
+            </div>
+            <h3>Word Scramble</h3>
+            <p>Fast anagram rush with timer, streak counter, hints, and 4 fun categories.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#fbbf24;">Brain Rush</span>
+            <span class="play-chip" style="background:#d97706;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 6. Charades -->
+        <button class="glass game-card" onclick="openGame('charades')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(16,185,129,0.2);">🤸</div>
+              <span class="player-tag">2+ Teams</span>
+            </div>
+            <h3>Charades</h3>
+            <p>Act it out with zero talking! Movies, Actions, Animals & Objects with live timer.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#34d399;">Act It Out</span>
+            <span class="play-chip" style="background:#059669;">Play →</span>
+          </div>
+        </button>
+
+        <!-- 7. Would You Rather -->
+        <button class="glass game-card" onclick="openGame('wyr')">
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" style="background: rgba(56,189,248,0.2);">⚖️</div>
+              <span class="player-tag">2+ Players</span>
+            </div>
+            <h3>Would You Rather</h3>
+            <p>Debate two bold choices and tap to tally live group votes with a split percentage bar.</p>
+          </div>
+          <div class="card-foot">
+            <span style="color:#38bdf8;">Group Debate</span>
+            <span class="play-chip" style="background:#0284c7;">Play →</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 1. TRUTH OR DARE ==================== -->
+    <section id="view-tod" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🔥 Truth or Dare</h2>
+          <p>Add players, pick a vibe, and spin the next prompt!</p>
+        </div>
+        <span class="badge" id="todTurnBadge">Turn: Player 1</span>
+      </div>
+
+      <div class="glass panel">
+        <!-- Category Filter -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Category</div>
+          <div class="seg-group" id="todCatGroup">
+            <button class="seg-btn active" onclick="setTodCat('classic')">✨ Classic</button>
+            <button class="seg-btn" onclick="setTodCat('funny')">😂 Funny</button>
+            <button class="seg-btn" onclick="setTodCat('bold')">⚡ Bold</button>
+          </div>
+        </div>
+
+        <!-- Players Manager -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Players</div>
+          <div class="input-row" style="margin-bottom:10px;">
+            <input id="todPlayerInput" class="input" type="text" maxlength="18" placeholder="Add player name..." onkeydown="if(event.key==='Enter') addTodPlayer()">
+            <button class="btn btn-violet" onclick="addTodPlayer()">Add</button>
+          </div>
+          <div class="chips" id="todPlayerChips"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Active Player & Prompt Card -->
+        <div style="text-align:center;">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:0.08em;">Current Player</div>
+          <div id="todCurrentPlayer" class="font-display" style="font-size:2rem;font-weight:900;margin-top:2px;">Alex</div>
+        </div>
+
+        <div id="todPromptCard" class="prompt-box">
+          <span id="todPromptType" style="font-size:0.75rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#e879f9;margin-bottom:10px;">READY</span>
+          <div id="todPromptText" class="font-display" style="font-size:clamp(1.25rem,3vw,1.65rem);font-weight:700;line-height:1.35;">Choose Truth, Dare, or hit Spin!</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-row-3" style="margin-bottom:12px;">
+          <button class="btn btn-cyan" onclick="pickTod('truth')">💬 Truth</button>
+          <button class="btn btn-violet" onclick="spinTod()">🎰 Spin!</button>
+          <button class="btn btn-rose" onclick="pickTod('dare')">🔥 Dare</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="skipTod()">⏭ Skip Prompt</button>
+          <button class="btn btn-emerald" onclick="nextTodTurn()">✅ Done → Next Player</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GUESS THE NUMBER ==================== -->
+    <section id="view-guess" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🎯 Guess the Number</h2>
+          <p>Follow the higher/lower clues and hot-cold meter.</p>
+        </div>
+        <span class="badge">Attempts: <span id="gAttempts">0</span></span>
+      </div>
+
+      <div class="glass panel">
+        <!-- Mode Selector -->
+        <div class="seg-group" style="margin-bottom:16px;" id="gModeGroup">
+          <button class="seg-btn active" onclick="setGuessMode('easy')">Easy (1–50)</button>
+          <button class="seg-btn" onclick="setGuessMode('medium')">Medium (1–100)</button>
+          <button class="seg-btn" onclick="setGuessMode('hard')">Hard (1–500)</button>
+          <button class="seg-btn" onclick="setGuessMode('multi')">👥 Pass & Play</button>
+        </div>
+
+        <!-- Pass & Play Secret Setter -->
+        <div id="gMultiSetup" class="hidden" style="margin-bottom:18px;padding:18px;border-radius:18px;background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.3);">
+          <div style="font-weight:800;margin-bottom:8px;">Player 1: Set a secret number (1–100)</div>
+          <div class="input-row">
+            <input id="gSecretInput" class="input" type="password" inputmode="numeric" placeholder="Secret number (hidden)">
+            <button class="btn btn-cyan" onclick="lockCustomSecret()">Lock In 🔒</button>
+          </div>
+        </div>
+
+        <!-- Play Area -->
+        <div id="gPlayArea">
+          <div class="prompt-box" style="min-height:145px;">
+            <div id="gRangeLabel" style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Range: 1 to 50</div>
+            <div id="gFeedback" class="font-display" style="font-size:clamp(1.45rem,3.5vw,2rem);font-weight:900;margin:8px 0;">Make your first guess!</div>
+            <div id="gTempLabel" style="font-size:0.9rem;font-weight:700;color:var(--cyan);">Temperature meter ready</div>
+            <div class="progress-track" style="max-width:340px;margin-top:12px;">
+              <div id="gTempBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#38bdf8,#f59e0b,#f43f5e);"></div>
+            </div>
+          </div>
+
+          <div class="input-row" style="margin-bottom:16px;">
+            <input id="gInput" class="input" type="number" inputmode="numeric" placeholder="Enter your guess..." onkeydown="if(event.key==='Enter') submitGuess()">
+            <button class="btn btn-violet" onclick="submitGuess()">Guess</button>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Guess History</div>
+            <div class="chips" id="gHistory"></div>
+          </div>
+
+          <button class="btn btn-ghost btn-lg" onclick="resetGuessGame()">↻ New Secret Number</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. WORD MORPH ==================== -->
+    <section id="view-morph" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🔤 Word Morph</h2>
+          <p>Change one letter at a time using valid English words.</p>
+        </div>
+        <span class="badge" id="morphStats">Steps: 0 • Par: 4</span>
+      </div>
+
+      <div class="glass panel">
+        <!-- Puzzle Selector -->
+        <div class="seg-group" id="morphPuzzleList" style="margin-bottom:16px;"></div>
+
+        <!-- Goal Banner -->
+        <div class="prompt-box" style="min-height:130px;padding:20px;">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+            <span id="morphStartWord" class="morph-word start">COLD</span>
+            <span style="color:var(--muted);font-weight:900;">→</span>
+            <span id="morphTargetWord" class="morph-word target">WARM</span>
+          </div>
+          <div id="morphMessage" style="margin-top:14px;font-size:0.9rem;color:var(--muted);font-weight:600;">
+            Enter a valid word that differs from <strong id="morphCurrentInline" style="color:#fff;">COLD</strong> by exactly 1 letter.
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-row" style="margin-bottom:14px;">
+          <input id="morphInput" class="input" type="text" maxlength="4" style="text-transform:uppercase;letter-spacing:0.2em;font-weight:800;text-align:center;" placeholder="NEXT WORD" onkeydown="if(event.key==='Enter') submitMorph()">
+          <button class="btn btn-violet" onclick="submitMorph()">Morph →</button>
+        </div>
+
+        <!-- Path Trail -->
+        <div style="margin:14px 0;">
+          <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;text-align:center;">Your Path</div>
+          <div class="morph-trail" id="morphTrail"></div>
+        </div>
+
+        <div class="btn-row-3">
+          <button class="btn btn-ghost" onclick="undoMorph()">↩ Undo</button>
+          <button class="btn btn-amber" onclick="hintMorph()">💡 Hint</button>
+          <button class="btn btn-ghost" onclick="resetMorph()">↻ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TABOO ==================== -->
+    <section id="view-taboo" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🚫 Taboo</h2>
+          <p>Describe the word without saying the 5 forbidden words!</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span class="badge" id="tabooBadgeA" style="border-color:rgba(34,211,238,0.6);color:#67e8f9;">Team A: 0</span>
+          <span class="badge" id="tabooBadgeB">Team B: 0</span>
+        </div>
+      </div>
+
+      <div class="glass panel" style="text-align:center;">
+        <!-- Timer Select & Turn Indicator -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="seg-group" id="tabooDurGroup">
+            <button class="seg-btn" onclick="setTabooDur(30)">30s</button>
+            <button class="seg-btn active" onclick="setTabooDur(60)">60s</button>
+            <button class="seg-btn" onclick="setTabooDur(90)">90s</button>
+          </div>
+          <span class="badge" id="tabooTurnLabel" style="color:#fb7185;">Active: Team A</span>
+        </div>
+
+        <div class="font-display" id="tabooTimerText" style="font-size:2.8rem;font-weight:900;line-height:1;">60</div>
+        <div class="progress-track">
+          <div id="tabooTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#f43f5e);"></div>
+        </div>
+
+        <!-- Taboo Card -->
+        <div class="taboo-card">
+          <div class="taboo-head">
+            <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.85);margin-bottom:4px;">Guess This Word</div>
+            <div id="tabooWord" class="font-display" style="font-size:2.1rem;font-weight:900;letter-spacing:0.04em;">PRESS START</div>
+          </div>
+          <ul id="tabooForbidden" class="taboo-list">
+            <li>—</li><li>—</li><li>—</li><li>—</li><li>—</li>
+          </ul>
+        </div>
+
+        <div id="tabooStartWrap">
+          <button class="btn btn-rose btn-lg" onclick="startTabooRound()">▶ Start Round</button>
+        </div>
+        <div id="tabooPlayWrap" class="btn-row-3 hidden">
+          <button class="btn btn-rose" onclick="tabooAction('buzz')">🚨 Taboo (-1)</button>
+          <button class="btn btn-ghost" onclick="tabooAction('skip')">⏭ Skip</button>
+          <button class="btn btn-emerald" onclick="tabooAction('hit')">✅ Got It (+1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. WORD SCRAMBLE ==================== -->
+    <section id="view-scramble" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🔀 Word Scramble</h2>
+          <p>Unscramble the word before time runs out!</p>
+        </div>
+        <span class="badge">🔥 Streak: <span id="scrStreak">0</span></span>
+      </div>
+
+      <div class="glass panel" style="text-align:center;">
+        <div class="seg-group" id="scrCatGroup" style="justify-content:center;margin-bottom:14px;">
+          <button class="seg-btn active" onclick="setScrCat('general')">General</button>
+          <button class="seg-btn" onclick="setScrCat('food')">Food</button>
+          <button class="seg-btn" onclick="setScrCat('tech')">Tech</button>
+          <button class="seg-btn" onclick="setScrCat('places')">Places</button>
+        </div>
+
+        <div class="font-display" id="scrTimer" style="font-size:2.4rem;font-weight:900;color:var(--amber);">30</div>
+        <div class="progress-track">
+          <div id="scrTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+        </div>
+
+        <div class="prompt-box" style="min-height:140px;">
+          <div id="scrLetters" class="font-display" style="font-size:clamp(2rem,6vw,3.1rem);font-weight:900;letter-spacing:0.22em;color:#fff;">------</div>
+          <div id="scrHint" style="font-size:0.9rem;color:var(--cyan);font-weight:700;margin-top:10px;"></div>
+        </div>
+
+        <div class="input-row" style="margin-bottom:12px;">
+          <input id="scrInput" class="input" type="text" placeholder="Type unscrambled word..." style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:0.1em;" onkeydown="if(event.key==='Enter') checkScramble()">
+          <button class="btn btn-amber" onclick="checkScramble()">Check</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="hintScramble()">💡 Hint</button>
+          <button class="btn btn-violet" onclick="nextScramble()">⏭ New Word</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. CHARADES ==================== -->
+    <section id="view-charades" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>🤸 Charades</h2>
+          <p>Act it out with zero talking! Score as many as you can.</p>
+        </div>
+        <span class="badge" style="color:#6ee7b7;">Score: <span id="charScore">0</span></span>
+      </div>
+
+      <div class="glass panel" style="text-align:center;">
+        <div class="seg-group" id="charCatGroup" style="justify-content:center;margin-bottom:14px;">
+          <button class="seg-btn active" onclick="setCharCat('movies')">🎬 Movies</button>
+          <button class="seg-btn" onclick="setCharCat('actions')">🏃 Actions</button>
+          <button class="seg-btn" onclick="setCharCat('animals')">🦁 Animals</button>
+          <button class="seg-btn" onclick="setCharCat('objects')">📦 Objects</button>
+        </div>
+
+        <div class="font-display" id="charTimer" style="font-size:2.8rem;font-weight:900;color:var(--emerald);">60</div>
+        <div class="progress-track">
+          <div id="charTimerBar" class="progress-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#22d3ee);"></div>
+        </div>
+
+        <div class="prompt-box" style="min-height:175px;">
+          <span id="charCatLabel" style="font-size:0.75rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--emerald);margin-bottom:10px;">MOVIES</span>
+          <div id="charWord" class="font-display" style="font-size:clamp(2rem,5vw,2.9rem);font-weight:900;">Press Start!</div>
+        </div>
+
+        <div id="charStartWrap">
+          <button class="btn btn-emerald btn-lg" onclick="startCharRound()">▶ Start 60s Round</button>
+        </div>
+        <div id="charPlayWrap" class="btn-row hidden">
+          <button class="btn btn-ghost" style="padding:18px;font-size:1.1rem;" onclick="charSkip()">⏭ Skip</button>
+          <button class="btn btn-emerald" style="padding:18px;font-size:1.1rem;" onclick="charHit()">✅ Got It (+1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. WOULD YOU RATHER ==================== -->
+    <section id="view-wyr" class="game-shell hidden">
+      <div class="game-header">
+        <div>
+          <h2>⚖️ Would You Rather</h2>
+          <p>Debate both options and tap to tally the room's votes!</p>
+        </div>
+        <span class="badge">Total Votes: <span id="wyrTotal">0</span></span>
+      </div>
+
+      <div class="glass panel">
+        <div style="text-align:center;font-size:0.78rem;font-weight:800;letter-spacing:0.12em;color:var(--cyan);text-transform:uppercase;margin-bottom:14px;">Would You Rather...</div>
+
+        <div style="display:grid;gap:12px;">
+          <button class="wyr-btn opt-a" onclick="voteWyr('A')">
+            <span id="wyrTextA">Option A</span>
+            <span class="badge" id="wyrCountA" style="color:#67e8f9;flex-shrink:0;">0</span>
+          </button>
+
+          <div style="text-align:center;font-size:0.78rem;font-weight:900;color:var(--muted);">— OR —</div>
+
+          <button class="wyr-btn opt-b" onclick="voteWyr('B')">
+            <span id="wyrTextB">Option B</span>
+            <span class="badge" id="wyrCountB" style="color:#f0abfc;flex-shrink:0;">0</span>
+          </button>
+        </div>
+
+        <!-- Split Bar -->
+        <div class="wyr-bar">
+          <div id="wyrBarA" style="width:50%;background:linear-gradient(90deg,#06b6d4,#38bdf8);transition:width 0.3s ease;"></div>
+          <div id="wyrBarB" style="width:50%;background:linear-gradient(90deg,#c026d3,#f43f5e);transition:width 0.3s ease;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;margin-bottom:20px;">
+          <span id="wyrPctA" style="color:#67e8f9;">50%</span>
+          <span id="wyrPctB" style="color:#f0abfc;">50%</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="resetWyrVotes()">Reset Votes</button>
+          <button class="btn btn-violet" onclick="nextWyr()">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Party Arcade • 100% Client-Side • Zero Accounts • Built for Mobile & Desktop
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT — NATIVE WEB AUDIO, NAVIGATION & ALL 7 GAMES
+  ===================================================================== -->
+  <script>
+    /* ---------------------- WEB AUDIO SFX ENGINE ---------------------- */
+    let muted = false;
+    let audioCtx = null;
+
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq = 520, duration = 0.09, type = 'triangle', vol = 0.14) {
+      if (muted) return;
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playBuzz() {
+      playTone(150, 0.28, 'sawtooth', 0.18);
+    }
+
+    function playSuccess() {
+      playTone(523, 0.08, 'triangle', 0.14);
+      setTimeout(() => playTone(659, 0.08, 'triangle', 0.14), 70);
+      setTimeout(() => playTone(784, 0.14, 'triangle', 0.15), 140);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+      showToast(muted ? 'Sound muted' : 'Sound on');
+    }
+
+    /* ---------------------- TOAST & NAVIGATION ---------------------- */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    const VIEWS = ['lobby', 'tod', 'guess', 'morph', 'taboo', 'scramble', 'charades', 'wyr'];
+    let tabooTimerId = null, scrTimerId = null, charTimerId = null;
+
+    function stopAllTimers() {
+      clearInterval(tabooTimerId);
+      clearInterval(scrTimerId);
+      clearInterval(charTimerId);
+    }
+
+    function openGame(id) {
+      stopAllTimers();
+      playTone(580, 0.06, 'sine', 0.1);
+      VIEWS.forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.getElementById('backBtn').classList.toggle('hidden', id === 'lobby');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (id === 'scramble' && !scrCurrentWord) nextScramble();
+      if (id === 'wyr' && !wyrLoaded) nextWyr();
+    }
+
+    function goLobby() {
+      openGame('lobby');
+    }
+
+    function randomGame() {
+      const games = ['tod', 'guess', 'morph', 'taboo', 'scramble', 'charades', 'wyr'];
+      openGame(games[Math.floor(Math.random() * games.length)]);
+    }
+
+    /* =====================================================================
+       1. TRUTH OR DARE
+    ===================================================================== */
+    const TOD_DATA = {
+      classic: {
+        truth: [
+          "What's the most embarrassing song on your playlist?",
+          "Who was your very first celebrity crush?",
+          "What is a weird habit you have when nobody is watching?",
+          "What's the longest you've gone without showering?",
+          "Have you ever blamed something you did on someone else?",
+          "What's the worst gift you've ever received?",
+          "What's a secret talent most people here don't know about?",
+          "If you could erase one day from your memory, which would it be?"
+        ],
+        dare: [
+          "Do your best impression of another player in this room.",
+          "Speak in a dramatic movie trailer voice until your next turn.",
+          "Show the 5th photo in your camera roll (nothing private!).",
+          "Hold a plank for 20 seconds while humming a song.",
+          "Try to touch your nose with your tongue for 10 seconds.",
+          "Balance a small object on your head until your next turn.",
+          "Give a 15-second motivational speech about eating breakfast."
+        ]
+      },
+      funny: {
+        truth: [
+          "What's the dumbest thing you believed as a kid?",
+          "Have you ever laughed so hard you snorted in public?",
+          "What's your funniest autocorrect fail ever?",
+          "What food combination do you love that others think is gross?",
+          "What's the weirdest dream you still remember?",
+          "If animals could talk, which one would be the rudest?"
+        ],
+        dare: [
+          "Talk without moving your lips for the next 30 seconds.",
+          "Do a slow-motion dramatic walk across the room.",
+          "Pretend to be a news anchor reporting on someone's socks.",
+          "Sing the Happy Birthday song like an opera singer.",
+          "Act like a sleepy cat stretching for 15 seconds.",
+          "Say the alphabet backwards as fast as you can."
+        ]
+      },
+      bold: {
+        truth: [
+          "Who in this group would survive longest in a zombie apocalypse — and who goes first?",
+          "What's the biggest white lie you've told this month?",
+          "Have you ever sent a text to the wrong person and panicked?",
+          "What's the most spontaneous thing you've ever done?",
+          "If everyone here had to swap lives for a day, who would you pick?",
+          "What's one rule you secretly love breaking?"
+        ],
+        dare: [
+          "Let the person to your left send a completely harmless emoji to your latest chat.",
+          "Stand up and pitch a terrible invention idea with 100% confidence.",
+          "Stare straight ahead without smiling while others try to make you laugh for 20 seconds.",
+          "Swap seats with the player across from you in the silliest way possible.",
+          "Rate everyone's fictional pirate name off the top of your head."
+        ]
+      }
+    };
+
+    let todCat = 'classic';
+    let todPlayers = ['Alex', 'Sam', 'Maya', 'Leo'];
+    let todTurn = 0;
+
+    function renderTodPlayers() {
+      const wrap = document.getElementById('todPlayerChips');
+      wrap.innerHTML = todPlayers.map((p, i) => `
+        <span class="chip" style="${i === todTurn ? 'border-color:var(--cyan);background:rgba(34,211,238,0.16);color:#fff;' : ''}">
+          ${p}
+          <button onclick="removeTodPlayer(${i})" aria-label="Remove ${p}">×</button>
+        </span>
+      `).join('');
+      const current = todPlayers[todTurn] || 'Player 1';
+      document.getElementById('todCurrentPlayer').textContent = current;
+      document.getElementById('todTurnBadge').textContent = 'Turn: ' + current;
+    }
+
+    function addTodPlayer() {
+      const inp = document.getElementById('todPlayerInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (todPlayers.length >= 12) return showToast('Max 12 players');
+      todPlayers.push(name);
+      inp.value = '';
+      renderTodPlayers();
+      playTone(620, 0.06);
+    }
+
+    function removeTodPlayer(i) {
+      if (todPlayers.length <= 1) return showToast('Keep at least 1 player');
+      todPlayers.splice(i, 1);
+      if (todTurn >= todPlayers.length) todTurn = 0;
+      renderTodPlayers();
+    }
+
+    function setTodCat(cat) {
+      todCat = cat;
+      document.querySelectorAll('#todCatGroup .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(cat));
+      });
+      playTone(500, 0.05);
+    }
+
+    function pickTod(type) {
+      const pool = TOD_DATA[todCat][type];
+      const prompt = pool[Math.floor(Math.random() * pool.length)];
+      const card = document.getElementById('todPromptCard');
+      card.classList.remove('flip-anim');
+      void card.offsetWidth;
+      card.classList.add('flip-anim');
+      const typeEl = document.getElementById('todPromptType');
+      typeEl.textContent = type.toUpperCase() + ' • ' + todCat.toUpperCase();
+      typeEl.style.color = type === 'truth' ? '#22d3ee' : '#fb7185';
+      document.getElementById('todPromptText').textContent = prompt;
+      playTone(type === 'truth' ? 540 : 420, 0.09);
+    }
+
+    function spinTod() {
+      let count = 0;
+      const iv = setInterval(() => {
+        const t = count % 2 === 0 ? 'truth' : 'dare';
+        document.getElementById('todPromptType').textContent = 'SPINNING... ' + t.toUpperCase();
+        document.getElementById('todPromptText').textContent = t === 'truth' ? '💬 Truth?' : '🔥 Dare?';
+        playTone(400 + count * 40, 0.04, 'sine', 0.07);
+        count++;
+        if (count >= 7) {
+          clearInterval(iv);
+          pickTod(Math.random() < 0.5 ? 'truth' : 'dare');
+        }
+      }, 90);
+    }
+
+    function skipTod() {
+      const cur = document.getElementById('todPromptType').textContent.toLowerCase().includes('dare') ? 'dare' : 'truth';
+      pickTod(cur);
+    }
+
+    function nextTodTurn() {
+      todTurn = (todTurn + 1) % todPlayers.length;
+      renderTodPlayers();
+      document.getElementById('todPromptType').textContent = 'NEXT PLAYER';
+      document.getElementById('todPromptType').style.color = '#a78bfa';
+      document.getElementById('todPromptText').textContent = `${todPlayers[todTurn]}, pick Truth, Dare, or Spin!`;
+      playSuccess();
+    }
+
+    /* =====================================================================
+       2. GUESS THE NUMBER
+    ===================================================================== */
+    let gMode = 'easy', gMax = 50, gSecret = 25, gAttempts = 0, gWon = false;
+
+    function setGuessMode(mode) {
+      gMode = mode;
+      document.querySelectorAll('#gModeGroup .seg-btn').forEach((b, idx) => {
+        const map = ['easy', 'medium', 'hard', 'multi'];
+        b.classList.toggle('active', map[idx] === mode);
+      });
+      document.getElementById('gMultiSetup').classList.toggle('hidden', mode !== 'multi');
+      document.getElementById('gPlayArea').classList.toggle('hidden', mode === 'multi');
+      if (mode === 'easy') gMax = 50;
+      if (mode === 'medium') gMax = 100;
+      if (mode === 'hard') gMax = 500;
+      if (mode !== 'multi') resetGuessGame();
+    }
+
+    function lockCustomSecret() {
+      const v = parseInt(document.getElementById('gSecretInput').value, 10);
+      if (isNaN(v) || v < 1 || v > 100) return showToast('Enter a number between 1 and 100');
+      gMax = 100;
+      gSecret = v;
+      gAttempts = 0;
+      gWon = false;
+      document.getElementById('gSecretInput').value = '';
+      document.getElementById('gMultiSetup').classList.add('hidden');
+      document.getElementById('gPlayArea').classList.remove('hidden');
+      document.getElementById('gRangeLabel').textContent = 'Custom Secret • Range: 1 to 100';
+      document.getElementById('gFeedback').textContent = 'Pass the phone! Guess it.';
+      document.getElementById('gTempLabel').textContent = 'Temperature meter ready';
+      document.getElementById('gTempBar').style.width = '0%';
+      document.getElementById('gHistory').innerHTML = '';
+      document.getElementById('gAttempts').textContent = '0';
+      playTone(660, 0.08);
+    }
+
+    function resetGuessGame() {
+      gSecret = Math.floor(Math.random() * gMax) + 1;
+      gAttempts = 0;
+      gWon = false;
+      document.getElementById('gRangeLabel').textContent = `Range: 1 to ${gMax}`;
+      document.getElementById('gFeedback').textContent = 'Make your first guess!';
+      document.getElementById('gTempLabel').textContent = 'Temperature meter ready';
+      document.getElementById('gTempBar').style.width = '0%';
+      document.getElementById('gHistory').innerHTML = '';
+      document.getElementById('gAttempts').textContent = '0';
+      document.getElementById('gInput').value = '';
+    }
+
+    function submitGuess() {
+      if (gWon) return resetGuessGame();
+      const inp = document.getElementById('gInput');
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 1 || val > gMax) return showToast(`Enter a number from 1 to ${gMax}`);
+      inp.value = '';
+      gAttempts++;
+      document.getElementById('gAttempts').textContent = gAttempts;
+
+      const diff = Math.abs(val - gSecret);
+      const closeness = Math.max(4, Math.min(100, Math.round((1 - diff / gMax) * 100)));
+      const bar = document.getElementById('gTempBar');
+      bar.style.width = closeness + '%';
+
+      let temp = '🧊 Freezing Cold';
+      if (diff === 0) temp = '🎉 EXACT MATCH!';
+      else if (diff <= gMax * 0.04) temp = '🌋 Scorching Hot!';
+      else if (diff <= gMax * 0.1) temp = '🔥 Very Hot';
+      else if (diff <= gMax * 0.2) temp = '☀️ Warm';
+      else if (diff <= gMax * 0.35) temp = '🌤 Cool';
+
+      document.getElementById('gTempLabel').textContent = temp;
+
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      if (val === gSecret) {
+        gWon = true;
+        document.getElementById('gFeedback').textContent = `🎉 You got it! It was ${gSecret}!`;
+        chip.style.borderColor = 'var(--emerald)';
+        chip.textContent = `✓ ${val}`;
+        playSuccess();
+      } else {
+        const hint = val < gSecret ? '↑ Higher!' : '↓ Lower!';
+        document.getElementById('gFeedback').textContent = hint;
+        chip.textContent = `${val} ${val < gSecret ? '↑' : '↓'}`;
+        playTone(val < gSecret ? 440 : 350, 0.07);
+      }
+      document.getElementById('gHistory').appendChild(chip);
+    }
+
+    /* =====================================================================
+       3. WORD MORPH (WORD LADDER)
+    ===================================================================== */
+    const MORPH_PUZZLES = [
+      { start: 'COLD', target: 'WARM', path: ['COLD', 'CORD', 'CARD', 'WARD', 'WARM'] },
+      { start: 'CAT',  target: 'DOG',  path: ['CAT', 'COT', 'COG', 'DOG'] },
+      { start: 'HEAD', target: 'TAIL', path: ['HEAD', 'HEAL', 'TEAL', 'TELL', 'TALL', 'TAIL'] },
+      { start: 'HATE', target: 'LOVE', path: ['HATE', 'HAVE', 'HOVE', 'LOVE'] },
+      { start: 'READ', target: 'BOOK', path: ['READ', 'ROAD', 'ROOD', 'BOOK'] },
+      { start: 'DARK', target: 'LITE', path: ['DARK', 'LARK', 'LARK', 'LATE', 'LITE'] }
+    ];
+    // Clean curated puzzle paths (every step differs by exactly 1 letter)
+    MORPH_PUZZLES[4].path = ['READ', 'LEAD', 'LOAD', 'LOAN', 'LOON', 'LOOK', 'BOOK'];
+    MORPH_PUZZLES[5] = { start: 'FOUR', target: 'FIVE', path: ['FOUR', 'FOUL', 'FOOL', 'FOOT', 'FORT', 'FORE', 'FIRE', 'FIVE'] };
+
+    const MORPH_DICT = new Set([
+      // 3-letter common words
+      'CAT','COT','COG','DOG','BAT','BIT','BIG','BAG','BOG','LOG','LOT','HOT','HAT','HIT','SIT','SAT','PAT','PET','POT','TOP','TIP','TAP','MAP','MAT','MAN','MEN','PEN','PAN','PIN','PIG','DIG','DOT','NOT','NET','SET','GET','LET','MET','BED','RED','LED','FED','WIN','FIN','FUN','SUN','RUN','BUN','CUP','PUP','CUT','HUT','NUT','BUT','BUS','BUG','HUG','MUG','RUG','JUG','TUG','FOX','BOX','SIX','MIX','FIX','DAY','WAY','MAY','PAY','SAY','BAY','RAY','LAY','JOY','BOY','TOY','CAR','BAR','FAR','JAR','TAR','WAR','EAR','AIR',
+      // 4-letter common words
+      'COLD','CORD','CARD','WARD','WARM','BOLD','FOLD','GOLD','HOLD','MOLD','SOLD','TOLD','WORD','WORK','WORM','FORM','FARM','HARM','HARD','YARD','CARE','CORE','BORE','MORE','SORE','TORE','WORE','PORT','PART','CART','DART','FAST','LAST','PAST','CAST','COST','LOST','POST','MOST','HOST','HEAD','HEAL','TEAL','TELL','TALL','TAIL','MAIL','FAIL','RAIL','SAIL','PAIL','NAIL','WALL','FALL','BALL','CALL','HALL','MALL','BELL','CELL','FELL','HELL','SELL','WELL','YELL','HATE','HAVE','HOVE','LOVE','LIVE','GIVE','FIVE','DIVE','HIVE','FILE','MILE','PILE','TILE','LATE','MATE','RATE','GATE','DATE','FATE','CAVE','SAVE','WAVE','PAVE','READ','LEAD','LOAD','LOAN','LOON','LOOK','BOOK','COOK','HOOK','TOOK','NOOK','ROOK','ROAD','TOAD','FOAM','ROAM','BOAT','COAT','GOAT','MOAT','BEAT','HEAT','MEAT','NEAT','PEAT','SEAT','FEAT','DEAD','DEAL','REAL','MEAL','SEAL','ZEAL','FOUR','FOUL','FOOL','FOOT','FORT','FORE','FIRE','HIRE','TIRE','WIRE','DIRE','PURE','CURE','SURE','MAKE','TAKE','LAKE','CAKE','BAKE','FAKE','WAKE','RAKE','SAKE','MIND','FIND','KIND','BIND','WIND','LINE','FINE','MINE','NINE','PINE','VINE','WINE','TIME','LIME','DIME','SOME','COME','HOME','DOME','ROME','TONE','BONE','CONE','DONE','GONE','LONE','ZONE','NOTE','VOTE','PLAY','STAY','CLAY','AWAY','STAR','STIR','STEP','STOP','SHOP','SHIP','CHIP','WHIP','TRIP','DRIP','GRIP','SLIP','FLIP','CLIP'
+    ]);
+    // Ensure all puzzle words exist in dictionary
+    MORPH_PUZZLES.forEach(p => p.path.forEach(w => MORPH_DICT.add(w)));
+
+    let morphIdx = 0;
+    let morphTrail = ['COLD'];
+
+    function renderMorphSelector() {
+      document.getElementById('morphPuzzleList').innerHTML = MORPH_PUZZLES.map((p, i) => `
+        <button class="seg-btn ${i === morphIdx ? 'active' : ''}" onclick="loadMorph(${i})">${p.start} → ${p.target}</button>
+      `).join('');
+    }
+
+    function loadMorph(idx) {
+      morphIdx = idx;
+      const p = MORPH_PUZZLES[idx];
+      morphTrail = [p.start];
+      document.getElementById('morphStartWord').textContent = p.start;
+      document.getElementById('morphTargetWord').textContent = p.target;
+      document.getElementById('morphInput').maxLength = p.start.length;
+      document.getElementById('morphInput').value = '';
+      document.getElementById('morphMessage').innerHTML = `Enter a valid ${p.start.length}-letter word differing from <strong style="color:#fff;">${p.start}</strong> by 1 letter.`;
+      renderMorphSelector();
+      renderMorphTrail();
+    }
+
+    function renderMorphTrail() {
+      const p = MORPH_PUZZLES[morphIdx];
+      const cur = morphTrail[morphTrail.length - 1];
+      document.getElementById('morphStats').textContent = `Steps: ${morphTrail.length - 1} • Par: ${p.path.length - 1}`;
+      document.getElementById('morphTrail').innerHTML = morphTrail.map((w, i) => `
+        ${i > 0 ? '<span style="color:var(--muted);">→</span>' : ''}
+        <span class="morph-word ${i === morphTrail.length - 1 ? 'current' : ''}">${w}</span>
+      `).join('');
+      const el = document.getElementById('morphCurrentInline');
+      if (el) el.textContent = cur;
+    }
+
+    function diffByOne(a, b) {
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diff++;
+      return diff === 1;
+    }
+
+    function submitMorph() {
+      const p = MORPH_PUZZLES[morphIdx];
+      const cur = morphTrail[morphTrail.length - 1];
+      const inp = document.getElementById('morphInput');
+      const next = inp.value.trim().toUpperCase();
+      if (!next) return;
+      if (next.length !== p.start.length) return showToast(`Use a ${p.start.length}-letter word!`);
+      if (!diffByOne(cur, next)) return showToast(`Must change EXACTLY 1 letter from ${cur}!`);
+      if (!MORPH_DICT.has(next)) return showToast(`"${next}" not in built-in word list.`);
+      if (morphTrail.includes(next)) return showToast(`You already used ${next}!`);
+
+      morphTrail.push(next);
+      inp.value = '';
+      renderMorphTrail();
+      if (next === p.target) {
+        document.getElementById('morphMessage').innerHTML = `<span style="color:var(--emerald);font-weight:800;">🎉 Solved in ${morphTrail.length - 1} steps!</span>`;
+        playSuccess();
+      } else {
+        document.getElementById('morphMessage').innerHTML = `Nice! Now morph from <strong style="color:#fff;">${next}</strong> toward <strong style="color:var(--emerald);">${p.target}</strong>.`;
+        playTone(580, 0.07);
+      }
+    }
+
+    function undoMorph() {
+      if (morphTrail.length <= 1) return;
+      morphTrail.pop();
+      renderMorphTrail();
+      playTone(360, 0.06);
+    }
+
+    function hintMorph() {
+      const p = MORPH_PUZZLES[morphIdx];
+      const cur = morphTrail[morphTrail.length - 1];
+      const pos = p.path.indexOf(cur);
+      if (pos !== -1 && pos < p.path.length - 1) {
+        showToast(`Hint: Try "${p.path[pos + 1]}"`);
+      } else {
+        showToast(`Hint: Sample path starts ${p.path[0]} → ${p.path[1]}`);
+      }
+      playTone(720, 0.07, 'sine');
+    }
+
+    function resetMorph() {
+      loadMorph(morphIdx);
+    }
+
+    /* =====================================================================
+       4. TABOO
+    ===================================================================== */
+    const TABOO_DECK = [
+      { word: 'COFFEE', taboo: ['Bean', 'Morning', 'Drink', 'Caffeine', 'Hot'] },
+      { word: 'PIZZA', taboo: ['Cheese', 'Slice', 'Oven', 'Italy', 'Crust'] },
+      { word: 'AIRPLANE', taboo: ['Fly', 'Wing', 'Pilot', 'Airport', 'Sky'] },
+      { word: 'SMARTPHONE', taboo: ['Call', 'App', 'Screen', 'Apple', 'Text'] },
+      { word: 'FOOTBALL', taboo: ['Goal', 'Kick', 'Ball', 'Pitch', 'Referee'] },
+      { word: 'BIRTHDAY', taboo: ['Cake', 'Candle', 'Party', 'Year', 'Gift'] },
+      { word: 'WINTER', taboo: ['Cold', 'Snow', 'Coat', 'Ice', 'Season'] },
+      { word: 'MUSIC', taboo: ['Song', 'Listen', 'Sound', 'Dance', 'Beat'] },
+      { word: 'BEACH', taboo: ['Sand', 'Ocean', 'Sun', 'Wave', 'Swim'] },
+      { word: 'MOVIE', taboo: ['Film', 'Cinema', 'Actor', 'Watch', 'Popcorn'] },
+      { word: 'HOSPITAL', taboo: ['Doctor', 'Nurse', 'Sick', 'Bed', 'Medicine'] },
+      { word: 'CHOCOLATE', taboo: ['Sweet', 'Brown', 'Cocoa', 'Candy', 'Bar'] }
+    ];
+
+    let tabooTeam = 'A', tabooScore = { A: 0, B: 0 }, tabooDur = 60, tabooLeft = 60;
+
+    function setTabooDur(s) {
+      tabooDur = s;
+      document.querySelectorAll('#tabooDurGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent === s + 's'));
+      document.getElementById('tabooTimerText').textContent = s;
+      document.getElementById('tabooTimerBar').style.width = '100%';
+    }
+
+    function nextTabooCard() {
+      const c = TABOO_DECK[Math.floor(Math.random() * TABOO_DECK.length)];
+      document.getElementById('tabooWord').textContent = c.word;
+      document.getElementById('tabooForbidden').innerHTML = c.taboo.map(w => `<li>${w}</li>`).join('');
+    }
+
+    function updateTabooBadges() {
+      const a = document.getElementById('tabooBadgeA');
+      const b = document.getElementById('tabooBadgeB');
+      a.textContent = 'Team A: ' + tabooScore.A;
+      b.textContent = 'Team B: ' + tabooScore.B;
+      a.style.borderColor = tabooTeam === 'A' ? 'rgba(34,211,238,0.75)' : 'var(--border)';
+      b.style.borderColor = tabooTeam === 'B' ? 'rgba(244,63,94,0.75)' : 'var(--border)';
+      document.getElementById('tabooTurnLabel').textContent = 'Active: Team ' + tabooTeam;
+    }
+
+    function startTabooRound() {
+      tabooLeft = tabooDur;
+      document.getElementById('tabooStartWrap').classList.add('hidden');
+      document.getElementById('tabooPlayWrap').classList.remove('hidden');
+      nextTabooCard();
+      updateTabooBadges();
+      clearInterval(tabooTimerId);
+      tabooTimerId = setInterval(() => {
+        tabooLeft--;
+        document.getElementById('tabooTimerText').textContent = tabooLeft;
+        document.getElementById('tabooTimerBar').style.width = ((tabooLeft / tabooDur) * 100) + '%';
+        if (tabooLeft <= 0) {
+          clearInterval(tabooTimerId);
+          playBuzz();
+          showToast(`⏰ Time's up! Switching to Team ${tabooTeam === 'A' ? 'B' : 'A'}`);
+          tabooTeam = tabooTeam === 'A' ? 'B' : 'A';
+          updateTabooBadges();
+          document.getElementById('tabooStartWrap').classList.remove('hidden');
+          document.getElementById('tabooPlayWrap').classList.add('hidden');
+        }
+      }, 1000);
+    }
+
+    function tabooAction(type) {
+      if (type === 'hit') { tabooScore[tabooTeam]++; playSuccess(); }
+      else if (type === 'buzz') { tabooScore[tabooTeam] = Math.max(0, tabooScore[tabooTeam] - 1); playBuzz(); }
+      else playTone(380, 0.06);
+      updateTabooBadges();
+      nextTabooCard();
+    }
+
+    /* =====================================================================
+       5. WORD SCRAMBLE
+    ===================================================================== */
+    const SCR_DATA = {
+      general: ['PLANET', 'GUITAR', 'WINDOW', 'CASTLE', 'BRIDGE', 'POCKET', 'LANTERN', 'GARDEN'],
+      food: ['BANANA', 'BURGER', 'NOODLE', 'WAFFLE', 'CHEESE', 'COOKIES', 'AVOCADO', 'MUFFIN'],
+      tech: ['PYTHON', 'LAPTOP', 'SERVER', 'CODING', 'WIDGET', 'ROUTER', 'MEMORY', 'CURSOR'],
+      places: ['LONDON', 'TOKYO', 'SYDNEY', 'CANADA', 'BRAZIL', 'DESERT', 'ISLAND', 'HARBOR']
+    };
+    let scrCat = 'general', scrCurrentWord = '', scrStreak = 0, scrLeft = 30;
+
+    function setScrCat(cat) {
+      scrCat = cat;
+      document.querySelectorAll('#scrCatGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === cat));
+      nextScramble();
+    }
+
+    function scrambleString(word) {
+      let s = word;
+      for (let i = 0; i < 8 && s === word; i++) {
+        s = word.split('').sort(() => Math.random() - 0.5).join('');
+      }
+      return s;
+    }
+
+    function nextScramble() {
+      const list = SCR_DATA[scrCat];
+      scrCurrentWord = list[Math.floor(Math.random() * list.length)];
+      document.getElementById('scrLetters').textContent = scrambleString(scrCurrentWord);
+      document.getElementById('scrHint').textContent = '';
+      document.getElementById('scrInput').value = '';
+      scrLeft = 30;
+      document.getElementById('scrTimer').textContent = scrLeft;
+      document.getElementById('scrTimerBar').style.width = '100%';
+      clearInterval(scrTimerId);
+      scrTimerId = setInterval(() => {
+        scrLeft--;
+        document.getElementById('scrTimer').textContent = scrLeft;
+        document.getElementById('scrTimerBar').style.width = ((scrLeft / 30) * 100) + '%';
+        if (scrLeft <= 0) {
+          clearInterval(scrTimerId);
+          playBuzz();
+          scrStreak = 0;
+          document.getElementById('scrStreak').textContent = '0';
+          showToast(`Time up! Word was ${scrCurrentWord}`);
+        }
+      }, 1000);
+    }
+
+    function checkScramble() {
+      const val = document.getElementById('scrInput').value.trim().toUpperCase();
+      if (!val) return;
+      if (val === scrCurrentWord) {
+        scrStreak++;
+        document.getElementById('scrStreak').textContent = scrStreak;
+        playSuccess();
+        showToast(`🎉 Correct! Streak: ${scrStreak}`);
+        nextScramble();
+      } else {
+        playBuzz();
+        showToast('Not quite — try again!');
+      }
+    }
+
+    function hintScramble() {
+      document.getElementById('scrHint').textContent = `Starts with "${scrCurrentWord[0]}" and ends with "${scrCurrentWord[scrCurrentWord.length - 1]}"`;
+      playTone(680, 0.06, 'sine');
+    }
+
+    /* =====================================================================
+       6. CHARADES
+    ===================================================================== */
+    const CHAR_DATA = {
+      movies: ['Spider-Man', 'Titanic', 'Harry Potter', 'Jurassic Park', 'The Lion King', 'Inception', 'Frozen'],
+      actions: ['Brushing Teeth', 'Climbing a Ladder', 'Taking a Selfie', 'Baking a Cake', 'Riding a Bike', 'Playing Guitar'],
+      animals: ['Kangaroo', 'Penguin', 'Gorilla', 'Flamingo', 'Sloth', 'Elephant', 'Crab'],
+      objects: ['Umbrella', 'Toaster', 'Telescope', 'Skateboard', 'Lawnmower', 'Headphones']
+    };
+    let charCat = 'movies', charScore = 0, charLeft = 60;
+
+    function setCharCat(cat) {
+      charCat = cat;
+      document.querySelectorAll('#charCatGroup .seg-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().includes(cat)));
+      document.getElementById('charCatLabel').textContent = cat.toUpperCase();
+      nextCharWord();
+    }
+
+    function nextCharWord() {
+      const list = CHAR_DATA[charCat];
+      document.getElementById('charWord').textContent = list[Math.floor(Math.random() * list.length)];
+    }
+
+    function startCharRound() {
+      charLeft = 60;
+      document.getElementById('charStartWrap').classList.add('hidden');
+      document.getElementById('charPlayWrap').classList.remove('hidden');
+      nextCharWord();
+      clearInterval(charTimerId);
+      charTimerId = setInterval(() => {
+        charLeft--;
+        document.getElementById('charTimer').textContent = charLeft;
+        document.getElementById('charTimerBar').style.width = ((charLeft / 60) * 100) + '%';
+        if (charLeft <= 0) {
+          clearInterval(charTimerId);
+          playBuzz();
+          showToast("⏰ Time's up!");
+          document.getElementById('charStartWrap').classList.remove('hidden');
+          document.getElementById('charPlayWrap').classList.add('hidden');
+        }
+      }, 1000);
+    }
+
+    function charHit() {
+      charScore++;
+      document.getElementById('charScore').textContent = charScore;
+      playSuccess();
+      nextCharWord();
+    }
+
+    function charSkip() {
+      playTone(360, 0.06);
+      nextCharWord();
+    }
+
+    /* =====================================================================
+       7. WOULD YOU RATHER
+    ===================================================================== */
+    const WYR_DATA = [
+      ["Be able to fly anywhere at walking speed", "Be able to teleport once a week"],
+      ["Never have to sleep again", "Never have to pay for food again"],
+      ["Live in a treehouse in the forest", "Live in a sleek houseboat on the ocean"],
+      ["Always know when someone is lying", "Always get away with small white lies"],
+      ["Only be able to whisper forever", "Only be able to shout forever"],
+      ["Visit 100 years in the past", "Visit 100 years in the future"],
+      ["Give up coffee & tea forever", "Give up chocolate forever"]
+    ];
+    let wyrIdx = 0, wyrVotes = { A: 0, B: 0 }, wyrLoaded = false;
+
+    function updateWyrUI() {
+      const total = wyrVotes.A + wyrVotes.B;
+      const pctA = total === 0 ? 50 : Math.round((wyrVotes.A / total) * 100);
+      const pctB = 100 - pctA;
+      document.getElementById('wyrCountA').textContent = wyrVotes.A;
+      document.getElementById('wyrCountB').textContent = wyrVotes.B;
+      document.getElementById('wyrTotal').textContent = total;
+      document.getElementById('wyrBarA').style.width = pctA + '%';
+      document.getElementById('wyrBarB').style.width = pctB + '%';
+      document.getElementById('wyrPctA').textContent = pctA + '%';
+      document.getElementById('wyrPctB').textContent = pctB + '%';
+    }
+
+    function voteWyr(side) {
+      wyrVotes[side]++;
+      updateWyrUI();
+      playTone(side === 'A' ? 540 : 640, 0.06);
+    }
+
+    function resetWyrVotes() {
+      wyrVotes = { A: 0, B: 0 };
+      updateWyrUI();
+    }
+
+    function nextWyr() {
+      wyrLoaded = true;
+      const q = WYR_DATA[wyrIdx % WYR_DATA.length];
+      wyrIdx++;
+      document.getElementById('wyrTextA').textContent = q[0];
+      document.getElementById('wyrTextB').textContent = q[1];
+      resetWyrVotes();
+    }
+
+    /* ---------------------- INIT ON LOAD ---------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTodPlayers();
+      resetGuessGame();
+      loadMorph(0);
+    });
+  </script>
+</body>
+</html>
