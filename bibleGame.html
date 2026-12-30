@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible Party Online</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #121a33;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --gold: #f5c451;
+      --gold2: #ffd97d;
+      --accent: #6c8cff;
+      --green: #38d39f;
+      --red: #ff6b7a;
+      --radius: 16px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(245, 196, 81, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(108, 140, 255, 0.18), transparent 42%),
+        linear-gradient(160deg, var(--bg), #070a14 70%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--gold), #e09f24);
+      color: #161616;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(245, 196, 81, 0.35);
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.wait { background: var(--gold); }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    h2 { font-size: 1.2rem; margin-bottom: 10px; }
+    h3 { font-size: 1rem; margin-bottom: 8px; color: var(--gold2); }
+    p.muted { color: var(--muted); font-size: 0.92rem; }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(8, 12, 26, 0.75);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.93rem;
+      font-weight: 650;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255, 255, 255, 0.16); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #e5a92e);
+      color: #151515;
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--gold2), var(--gold)); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: rgba(255, 107, 122, 0.2); border-color: rgba(255, 107, 122, 0.4); color: #ffb2ba; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    .mode-card.active {
+      border-color: var(--gold);
+      background: rgba(245, 196, 81, 0.14);
+    }
+    .mode-card strong { display: block; margin-bottom: 4px; font-size: 0.96rem; }
+    .mode-card small { color: var(--muted); font-size: 0.8rem; }
+
+    /* Player Pills */
+    .players-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .player-pill.host { border-color: var(--gold); }
+    .score-chip {
+      background: rgba(245, 196, 81, 0.2);
+      color: var(--gold2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    /* Game Area */
+    .prompt-box {
+      background: rgba(7, 11, 24, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin: 14px 0;
+    }
+    .timer-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(108, 140, 255, 0.2);
+      border: 1px solid rgba(108, 140, 255, 0.45);
+      color: #dbe4ff;
+      font-variant-numeric: tabular-nums;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .option-btn.selected { border-color: var(--accent); background: rgba(108, 140, 255, 0.24); }
+    .option-btn.correct { border-color: var(--green); background: rgba(56, 211, 159, 0.22); }
+    .option-btn.wrong { border-color: var(--red); background: rgba(255, 107, 122, 0.2); }
+
+    .reveal-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(56, 211, 159, 0.12);
+      border: 1px solid rgba(56, 211, 159, 0.35);
+    }
+
+    .role-secret {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.14), rgba(108, 140, 255, 0.12));
+      border: 1px solid rgba(245, 196, 81, 0.4);
+      margin: 14px 0;
+    }
+    .role-secret .big-word {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--gold2);
+      margin: 6px 0;
+    }
+
+    .taboo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .taboo-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 107, 122, 0.2);
+      border: 1px solid rgba(255, 107, 122, 0.4);
+      color: #ffc2c8;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141c35;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✝</div>
+        <div>
+          <h1 id="uiTitle">Bible Party Online</h1>
+          <span id="uiSubtitle">Multiplayer Scripture Games • Live Room Sync</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Disconnected</span></span>
+        <button id="langBtn" class="btn-sm">नेपाली</button>
+        <button id="soundBtn" class="btn-sm">🔊 SFX</button>
+        <button id="leaveBtn" class="btn-sm btn-danger hidden">Leave</button>
+      </div>
+    </div>
+
+    <!-- Landing / Connect Screen -->
+    <section id="lobbyEntry" class="card">
+      <h2 id="entryHeading">Join or Create a Bible Room</h2>
+      <p class="muted" id="entryDesc">Play with friends, family, or youth group on any device with zero sign-up.</p>
+      <div class="grid-2" style="margin-top: 14px;">
+        <div>
+          <label class="muted" style="font-size:0.82rem; display:block; margin-bottom:5px;" id="lblName">Your Nickname</label>
+          <input id="nicknameInput" maxlength="20" placeholder="e.g. David" />
+        </div>
+        <div>
+          <label class="muted" style="font-size:0.82rem; display:block; margin-bottom:5px;" id="lblCode">Room Code (leave blank to create)</label>
+          <input id="roomCodeInput" maxlength="6" placeholder="e.g. GRACE7" style="text-transform:uppercase;" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 14px;">
+        <button id="createBtn" class="btn-primary">✨ Create New Room</button>
+        <button id="joinBtn" class="btn-accent">🚪 Join Room</button>
+      </div>
+    </section>
+
+    <!-- Connected Room Lobby & Game Shell -->
+    <div id="roomShell" class="hidden">
+      <section class="card">
+        <div class="space-between">
+          <div>
+            <h2 style="margin-bottom:4px;">Room <span id="roomCodeDisplay" style="color:var(--gold);">----</span></h2>
+            <p class="muted" style="font-size:0.84rem;" id="syncModeInfo">Supabase Realtime Connected</p>
+          </div>
+          <div class="row">
+            <button id="copyLinkBtn" class="btn-sm">🔗 Copy Invite Link</button>
+            <button id="resetScoresBtn" class="btn-sm hidden">Reset Scores</button>
+          </div>
+        </div>
+        <div class="players-wrap" id="playersList"></div>
+      </section>
+
+      <!-- Host Game Selector -->
+      <section id="modeSelectCard" class="card">
+        <div class="space-between" style="margin-bottom:10px;">
+          <h3 style="margin:0;">Choose Game Mode</h3>
+          <span class="muted" style="font-size:0.8rem;" id="hostHint">Host controls round start</span>
+        </div>
+        <div class="grid-4" id="modeGrid">
+          <button class="mode-card active" data-mode="trivia">
+            <strong>⚡ Scripture Trivia</strong>
+            <small>Speed multiple-choice + verse reveal</small>
+          </button>
+          <button class="mode-card" data-mode="riddle">
+            <strong>🕵️ Who Am I?</strong>
+            <small>Progressive Bible riddles & buzzing</small>
+          </button>
+          <button class="mode-card" data-mode="impostor">
+            <strong>🎭 Bible Impostor</strong>
+            <small>One player only gets a hint; vote them out</small>
+          </button>
+          <button class="mode-card" data-mode="taboo">
+            <strong>🚫 Bible Taboo</strong>
+            <small>Describe the word without taboo terms</small>
+          </button>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button id="startRoundBtn" class="btn-primary">▶ Start Round</button>
+          <span class="muted" style="font-size:0.85rem;" id="roundCounter">Round 0</span>
+        </div>
+      </section>
+
+      <!-- Active Game Arena -->
+      <section id="gameArena" class="card">
+        <div id="arenaContent">
+          <p class="muted" style="text-align:center; padding: 28px 0;">
+            Waiting for the host to start a round…
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // Hardcoded Supabase Project Credentials
+    const SUPABASE_URL = "https://gpupxydrtrssyhqyiooh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_RytEXTTocamvbgyIBHNThw_H3BFts_L";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Client Identity
+    const clientId = localStorage.getItem("bpo_client_id") || (() => {
+      const id = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+      localStorage.setItem("bpo_client_id", id);
+      return id;
+    })();
+
+    // State
+    let channel = null;
+    let roomCode = "";
+    let myName = "";
+    let isHost = false;
+    let lang = "en";
+    let soundOn = true;
+    let selectedMode = "trivia";
+    let roundNum = 0;
+    let players = {}; // clientId -> { nickname, score, isHost }
+    let timerInterval = null;
+    let currentRound = null;
+    let myAnswer = null;
+    let myVote = null;
+
+    // Web Audio SFX
+    let audioCtx = null;
+    function beep(freq = 520, dur = 0.09, type = "sine") {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = 0.08;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    // Question Banks
+    const TRIVIA_BANK = [
+      {
+        q: "Who built the ark according to Genesis?",
+        options: ["Moses", "Noah", "Abraham", "Elijah"],
+        answer: 1,
+        ref: "Genesis 6:14"
+      },
+      {
+        q: "Which young shepherd defeated Goliath with a sling and a stone?",
+        options: ["David", "Samuel", "Saul", "Solomon"],
+        answer: 0,
+        ref: "1 Samuel 17:49"
+      },
+      {
+        q: "In what town was Jesus born?",
+        options: ["Nazareth", "Jerusalem", "Bethlehem", "Jericho"],
+        answer: 2,
+        ref: "Matthew 2:1"
+      },
+      {
+        q: "Which prophet was swallowed by a great fish?",
+        options: ["Daniel", "Jonah", "Isaiah", "Ezekiel"],
+        answer: 1,
+        ref: "Jonah 1:17"
+      },
+      {
+        q: "How many days and nights did it rain during the great flood?",
+        options: ["7", "20", "40", "100"],
+        answer: 2,
+        ref: "Genesis 7:12"
+      },
+      {
+        q: "Who was thrown into the lions' den for praying to God?",
+        options: ["Daniel", "Joseph", "Joshua", "Nehemiah"],
+        answer: 0,
+        ref: "Daniel 6:16"
+      },
+      {
+        q: "What was the first miracle Jesus performed?",
+        options: ["Walking on water", "Healing a blind man", "Turning water into wine", "Feeding 5,000"],
+        answer: 2,
+        ref: "John 2:11"
+      },
+      {
+        q: "Which disciple walked on water toward Jesus before doubting?",
+        options: ["John", "Peter", "Andrew", "Thomas"],
+        answer: 1,
+        ref: "Matthew 14:29"
+      },
+      {
+        q: "Who led the Israelites out of Egypt across the Red Sea?",
+        options: ["Aaron", "Moses", "Joshua", "Caleb"],
+        answer: 1,
+        ref: "Exodus 14:21"
+      },
+      {
+        q: "Which book of the Bible has 150 chapters of songs and prayers?",
+        options: ["Proverbs", "Psalms", "Ecclesiastes", "Isaiah"],
+        answer: 1,
+        ref: "Psalms 1–150"
+      }
+    ];
+
+    const RIDDLE_BANK = [
+      {
+        clues: [
+          "I had a coat of many colors.",
+          "My jealous brothers sold me into Egypt.",
+          "I interpreted Pharaoh's dreams about seven cows."
+        ],
+        answer: "Joseph",
+        ref: "Genesis 37–41"
+      },
+      {
+        clues: [
+          "I was strong as long as my hair was never cut.",
+          "I defeated a lion with my bare hands.",
+          "Delilah discovered the secret of my strength."
+        ],
+        answer: "Samson",
+        ref: "Judges 16"
+      },
+      {
+        clues: [
+          "I was a tax collector who climbed a sycamore tree.",
+          "I was short in stature.",
+          "Jesus stayed at my house in Jericho."
+        ],
+        answer: "Zacchaeus",
+        ref: "Luke 19:1–5"
+      },
+      {
+        clues: [
+          "I marched around a city seven times on the seventh day.",
+          "The priests blew trumpets and the walls fell flat.",
+          "I succeeded Moses as leader of Israel."
+        ],
+        answer: "Joshua",
+        ref: "Joshua 6"
+      }
+    ];
+
+    const IMPOSTOR_WORDS = [
+      { word: "Noah's Ark", hint: "Old Testament • Survival" },
+      { word: "King David", hint: "Old Testament • Leader" },
+      { word: "Bethlehem", hint: "New Testament • Place" },
+      { word: "Jonah", hint: "Old Testament • Prophet" },
+      { word: "Paul", hint: "New Testament • Apostle" },
+      { word: "Red Sea", hint: "Old Testament • Miracle" },
+      { word: "Garden of Eden", hint: "Genesis • Place" },
+      { word: "Good Samaritan", hint: "New Testament • Parable" }
+    ];
+
+    const TABOO_BANK = [
+      { word: "Moses", taboo: ["Egypt", "Red Sea", "Staff", "Plagues"] },
+      { word: "Goliath", taboo: ["Giant", "David", "Sling", "Stone"] },
+      { word: "Christmas", taboo: ["Jesus", "Birth", "Bethlehem", "Star"] },
+      { word: "Baptism", taboo: ["Water", "John", "River", "Jordan"] },
+      { word: "Daniel", taboo: ["Lion", "Den", "Pray", "Babylon"] },
+      { word: "Peter", taboo: ["Rock", "Water", "Rooster", "Disciple"] }
+    ];
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function setStatus(state, text) {
+      const dot = $("statusDot");
+      dot.className = "dot" + (state === "ok" ? " ok" : state === "wait" ? " wait" : "");
+      $("statusText").textContent = text;
+    }
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function updateI18n() {
+      const ne = lang === "ne";
+      $("langBtn").textContent = ne ? "English" : "नेपाली";
+      $("uiTitle").textContent = ne ? "बाइबल पार्टी अनलाइन" : "Bible Party Online";
+      $("uiSubtitle").textContent = ne
+        ? "मल्टिप्लेयर बाइबल खेलहरू • लाइभ रुम सिंक"
+        : "Multiplayer Scripture Games • Live Room Sync";
+      $("entryHeading").textContent = ne ? "नयाँ रुम बनाउनुहोस् वा जोडिनुहोस्" : "Join or Create a Bible Room";
+      $("entryDesc").textContent = ne
+        ? "साइन-अप बिना नै साथी र परिवारसँग अनलाइन खेल्नुहोस्।"
+        : "Play with friends, family, or youth group on any device with zero sign-up.";
+      $("lblName").textContent = ne ? "तपाईंको नाम" : "Your Nickname";
+      $("lblCode").textContent = ne ? "रुम कोड (नयाँ बनाउन खाली छोड्नुहोस्)" : "Room Code (leave blank to create)";
+      $("createBtn").textContent = ne ? "✨ नयाँ रुम बनाउनुहोस्" : "✨ Create New Room";
+      $("joinBtn").textContent = ne ? "🚪 रुममा जोडिनुहोस्" : "🚪 Join Room";
+    }
+
+    // DB Sync Helpers (graceful if tables aren't migrated yet)
+    async function upsertRoomDb(code, hostName, mode) {
+      try {
+        await supabase.from("bible_rooms").upsert(
+          { code, host_name: hostName, mode, updated_at: new Date().toISOString() },
+          { onConflict: "code" }
+        );
+      } catch (_) {}
+    }
+
+    async function upsertPlayerDb(code, nickname, score, hostFlag) {
+      try {
+        await supabase.from("bible_room_players").upsert(
+          { room_code: code, client_id: clientId, nickname, score, is_host: hostFlag },
+          { onConflict: "room_code,client_id" }
+        );
+      } catch (_) {}
+    }
+
+    // Render Players
+    function renderPlayers() {
+      const list = $("playersList");
+      list.innerHTML = "";
+      const entries = Object.entries(players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+      for (const [id, p] of entries) {
+        const pill = document.createElement("div");
+        pill.className = "player-pill" + (p.isHost ? " host" : "");
+        pill.innerHTML = `<span>${p.isHost ? "👑 " : ""}${escapeHtml(p.nickname)}${id === clientId ? " (you)" : ""}</span>
+                          <span class="score-chip">${p.score || 0}</span>`;
+        list.appendChild(pill);
+      }
+      $("startRoundBtn").disabled = !isHost;
+      $("resetScoresBtn").classList.toggle("hidden", !isHost);
+      $("hostHint").textContent = isHost ? "You are the Host" : "Host controls round start";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Connect to Supabase Realtime Channel
+    async function connectRoom(code, hostAttempt) {
+      const name = $("nicknameInput").value.trim() || "Player";
+      myName = name;
+      roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!roomCode) return toast("Please enter a valid Room Code");
+      isHost = hostAttempt;
+
+      setStatus("wait", "Connecting...");
+
+      if (hostAttempt) {
+        await upsertRoomDb(roomCode, myName, selectedMode);
+      }
+      await upsertPlayerDb(roomCode, myName, 0, isHost);
+
+      if (channel) await supabase.removeChannel(channel);
+      channel = supabase.channel(`bible_party:${roomCode}`, {
+        config: { presence: { key: clientId }, broadcast: { self: true } }
+      });
+
+      channel
+        .on("presence", { event: "sync" }, () => {
+          const state = channel.presenceState();
+          const next = {};
+          for (const key of Object.keys(state)) {
+            const p = state[key][0];
+            if (!p) continue;
+            next[key] = {
+              nickname: p.nickname,
+              score: players[key]?.score ?? p.score ?? 0,
+              isHost: !!p.isHost
+            };
+          }
+          players = next;
+          // Auto-assign host if current host left
+          if (!Object.values(players).some((x) => x.isHost) && Object.keys(players).length) {
+            const firstKey = Object.keys(players).sort()[0];
+            players[firstKey].isHost = true;
+            if (firstKey === clientId) isHost = true;
+          }
+          renderPlayers();
+        })
+        .on("broadcast", { event: "mode_change" }, ({ payload }) => {
+          selectedMode = payload.mode;
+          document.querySelectorAll(".mode-card").forEach((b) => b.classList.toggle("active", b.dataset.mode === selectedMode));
+        })
+        .on("broadcast", { event: "round_start" }, ({ payload }) => {
+          roundNum = payload.roundNum;
+          $("roundCounter").textContent = `Round ${roundNum}`;
+          myAnswer = null;
+          myVote = null;
+          currentRound = payload;
+          beep(640, 0.1);
+          renderRound();
+        })
+        .on("broadcast", { event: "trivia_answer" }, ({ payload }) => {
+          if (!currentRound || currentRound.type !== "trivia") return;
+          if (!currentRound.answers) currentRound.answers = {};
+          currentRound.answers[payload.clientId] = payload.choice;
+          if (payload.choice === currentRound.item.answer && players[payload.clientId]) {
+            players[payload.clientId].score = (players[payload.clientId].score || 0) + (payload.points || 10);
+            renderPlayers();
+          }
+        })
+        .on("broadcast", { event: "round_reveal" }, ({ payload }) => {
+          if (!currentRound) return;
+          currentRound.revealed = true;
+          currentRound.winnerName = payload?.winnerName || null;
+          clearInterval(timerInterval);
+          beep(780, 0.12);
+          renderRound();
+        })
+        .on("broadcast", { event: "riddle_guess" }, ({ payload }) => {
+          if (!currentRound || currentRound.type !== "riddle" || currentRound.revealed) return;
+          if (payload.correct) {
+            if (players[payload.clientId]) {
+              players[payload.clientId].score = (players[payload.clientId].score || 0) + 15;
+              renderPlayers();
+            }
+            currentRound.revealed = true;
+            currentRound.winnerName = payload.nickname;
+            beep(880, 0.16);
+            renderRound();
+          } else if (payload.clientId === clientId) {
+            toast("Not quite! Try again.");
+            beep(220, 0.12, "sawtooth");
+          }
+        })
+        .on("broadcast", { event: "impostor_vote" }, ({ payload }) => {
+          if (!currentRound || currentRound.type !== "impostor") return;
+          if (!currentRound.votes) currentRound.votes = {};
+          currentRound.votes[payload.voterId] = payload.targetId;
+          renderRound();
+        })
+        .on("broadcast", { event: "score_reset" }, () => {
+          for (const k of Object.keys(players)) players[k].score = 0;
+          renderPlayers();
+          toast("Scores reset");
+        })
+        .subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            await channel.track({ nickname: myName, score: 0, isHost });
+            setStatus("ok", `Online • ${roomCode}`);
+            $("roomCodeDisplay").textContent = roomCode;
+            $("lobbyEntry").classList.add("hidden");
+            $("roomShell").classList.remove("hidden");
+            $("leaveBtn").classList.remove("hidden");
+            toast(`Connected to room ${roomCode}`);
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setStatus("err", "Connection error");
+          }
+        });
+    }
+
+    function startTimer(seconds, onTick, onEnd) {
+      clearInterval(timerInterval);
+      let left = seconds;
+      onTick(left);
+      timerInterval = setInterval(() => {
+        left -= 1;
+        onTick(left);
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          onEnd?.();
+        }
+      }, 1000);
+    }
+
+    // Host: Start a Round
+    function startRound() {
+      if (!isHost || !channel) return;
+      roundNum += 1;
+      const pIds = Object.keys(players);
+
+      if (selectedMode === "trivia") {
+        const item = TRIVIA_BANK[(roundNum - 1) % TRIVIA_BANK.length];
+        channel.send({
+          type: "broadcast",
+          event: "round_start",
+          payload: { type: "trivia", roundNum, item, duration: 20, answers: {}, revealed: false }
+        });
+      } else if (selectedMode === "riddle") {
+        const item = RIDDLE_BANK[(roundNum - 1) % RIDDLE_BANK.length];
+        channel.send({
+          type: "broadcast",
+          event: "round_start",
+          payload: { type: "riddle", roundNum, item, revealed: false, winnerName: null }
+        });
+      } else if (selectedMode === "impostor") {
+        const item = IMPOSTOR_WORDS[(roundNum - 1) % IMPOSTOR_WORDS.length];
+        const impostorId = pIds[Math.floor(Math.random() * pIds.length)] || clientId;
+        channel.send({
+          type: "broadcast",
+          event: "round_start",
+          payload: { type: "impostor", roundNum, item, impostorId, votes: {}, revealed: false }
+        });
+      } else if (selectedMode === "taboo") {
+        const item = TABOO_BANK[(roundNum - 1) % TABOO_BANK.length];
+        const clueGiverId = pIds[(roundNum - 1) % Math.max(1, pIds.length)] || clientId;
+        channel.send({
+          type: "broadcast",
+          event: "round_start",
+          payload: { type: "taboo", roundNum, item, clueGiverId, duration: 45, revealed: false }
+        });
+      }
+    }
+
+    // Render Active Game
+    function renderRound() {
+      const box = $("arenaContent");
+      if (!currentRound) return;
+
+      if (currentRound.type === "trivia") {
+        const { item, revealed } = currentRound;
+        box.innerHTML = `
+          <div class="space-between">
+            <h3>⚡ Speed Scripture Duel</h3>
+            <span class="timer-pill" id="liveTimer">20s</span>
+          </div>
+          <div class="prompt-box">
+            <p style="font-size:1.15rem; font-weight:700; margin-bottom:14px;">${escapeHtml(item.q)}</p>
+            <div class="grid-2">
+              ${item.options.map((opt, idx) => {
+                let cls = "option-btn";
+                if (revealed) {
+                  if (idx === item.answer) cls += " correct";
+                  else if (myAnswer === idx) cls += " wrong";
+                } else if (myAnswer === idx) cls += " selected";
+                return `<button class="${cls}" data-idx="${idx}" ${myAnswer !== null || revealed ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${revealed ? `<div class="reveal-box"><strong>Answer:</strong> ${escapeHtml(item.options[item.answer])} — <em>${escapeHtml(item.ref)}</em></div>` : ""}
+          </div>
+          ${isHost && !revealed ? `<button id="revealBtn" class="btn-primary btn-sm">Reveal Answer</button>` : ""}
+        `;
+
+        box.querySelectorAll(".option-btn").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.idx);
+            myAnswer = idx;
+            const correct = idx === item.answer;
+            beep(correct ? 740 : 240, 0.1);
+            channel.send({
+              type: "broadcast",
+              event: "trivia_answer",
+              payload: { clientId, choice: idx, points: correct ? 15 : 0 }
+            });
+            renderRound();
+          };
+        });
+        if ($("revealBtn")) {
+          $("revealBtn").onclick = () => channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+        }
+        if (!revealed) {
+          startTimer(20, (s) => { if ($("liveTimer")) $("liveTimer").textContent = `${s}s`; }, () => {
+            if (isHost) channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+          });
+        }
+      }
+
+      if (currentRound.type === "riddle") {
+        const { item, revealed, winnerName } = currentRound;
+        box.innerHTML = `
+          <h3>🕵️ Who Am I? (Bible Riddle)</h3>
+          <div class="prompt-box">
+            <ul style="padding-left:20px; margin-bottom:14px;">
+              ${item.clues.map((c) => `<li style="margin-bottom:6px;">${escapeHtml(c)}</li>`).join("")}
+            </ul>
+            ${!revealed ? `
+              <div class="row">
+                <input id="riddleInput" placeholder="Type your guess..." style="flex:1;" />
+                <button id="riddleSubmitBtn" class="btn-primary">Guess!</button>
+              </div>
+            ` : `
+              <div class="reveal-box">
+                <strong>Answer:</strong> ${escapeHtml(item.answer)} (<em>${escapeHtml(item.ref)}</em>)
+                ${winnerName ? `<br/>🏆 Solved by <strong>${escapeHtml(winnerName)}</strong> (+15 pts)` : ""}
+              </div>
+            `}
+          </div>
+          ${isHost && !revealed ? `<button id="revealBtn" class="btn-sm">Skip & Reveal</button>` : ""}
+        `;
+        if ($("riddleSubmitBtn")) {
+          const submit = () => {
+            const guess = $("riddleInput").value.trim().toLowerCase();
+            if (!guess) return;
+            const correct = guess === item.answer.toLowerCase();
+            channel.send({
+              type: "broadcast",
+              event: "riddle_guess",
+              payload: { clientId, nickname: myName, correct }
+            });
+          };
+          $("riddleSubmitBtn").onclick = submit;
+          $("riddleInput").onkeydown = (e) => { if (e.key === "Enter") submit(); };
+        }
+        if ($("revealBtn")) {
+          $("revealBtn").onclick = () => channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+        }
+      }
+
+      if (currentRound.type === "impostor") {
+        const { item, impostorId, votes = {}, revealed } = currentRound;
+        const amImpostor = clientId === impostorId;
+        const voteCounts = {};
+        Object.values(votes).forEach((t) => { voteCounts[t] = (voteCounts[t] || 0) + 1; });
+
+        box.innerHTML = `
+          <h3>🎭 Bible Impostor</h3>
+          <div class="role-secret">
+            <div class="muted" style="font-size:0.85rem;">${amImpostor ? "YOU ARE THE IMPOSTOR" : "YOUR SECRET BIBLE WORD"}</div>
+            <div class="big-word">${amImpostor ? "🤫 Blend In!" : escapeHtml(item.word)}</div>
+            <div class="muted">${amImpostor ? `Hint: ${escapeHtml(item.hint)}` : "Give a 1-word clue without making it too obvious."}</div>
+          </div>
+          <p class="muted" style="margin-bottom:8px;">Vote who you think the Impostor is:</p>
+          <div class="grid-2">
+            ${Object.entries(players).map(([id, p]) => `
+              <button class="option-btn ${myVote === id ? "selected" : ""}" data-vote="${id}">
+                ${escapeHtml(p.nickname)} ${voteCounts[id] ? `<span class="score-chip" style="float:right;">${voteCounts[id]} vote(s)</span>` : ""}
+              </button>
+            `).join("")}
+          </div>
+          ${revealed ? `
+            <div class="reveal-box">
+              <strong>Impostor was:</strong> ${escapeHtml(players[impostorId]?.nickname || "Unknown")} <br/>
+              <strong>Secret Word:</strong> ${escapeHtml(item.word)} (${escapeHtml(item.hint)})
+            </div>
+          ` : ""}
+          ${isHost && !revealed ? `<button id="revealBtn" class="btn-primary btn-sm" style="margin-top:12px;">Reveal Impostor</button>` : ""}
+        `;
+
+        box.querySelectorAll("[data-vote]").forEach((btn) => {
+          btn.onclick = () => {
+            myVote = btn.dataset.vote;
+            beep(520, 0.06);
+            channel.send({
+              type: "broadcast",
+              event: "impostor_vote",
+              payload: { voterId: clientId, targetId: myVote }
+            });
+          };
+        });
+        if ($("revealBtn")) {
+          $("revealBtn").onclick = () => channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+        }
+      }
+
+      if (currentRound.type === "taboo") {
+        const { item, clueGiverId, revealed } = currentRound;
+        const amGiver = clientId === clueGiverId;
+        const giverName = players[clueGiverId]?.nickname || "Player";
+        box.innerHTML = `
+          <div class="space-between">
+            <h3>🚫 Bible Taboo</h3>
+            <span class="timer-pill" id="liveTimer">45s</span>
+          </div>
+          ${amGiver || revealed ? `
+            <div class="role-secret">
+              <div class="muted">${revealed ? "SECRET WORD WAS" : "YOU ARE DESCRIBING"}</div>
+              <div class="big-word">${escapeHtml(item.word)}</div>
+              <div class="muted" style="font-size:0.84rem;">Do NOT say:</div>
+              <div class="taboo-chips">
+                ${item.taboo.map((w) => `<span class="taboo-chip">${escapeHtml(w)}</span>`).join("")}
+              </div>
+            </div>
+          ` : `
+            <div class="prompt-box" style="text-align:center;">
+              <p style="font-size:1.1rem;"><strong>${escapeHtml(giverName)}</strong> is giving clues!</p>
+              <p class="muted">Shout out or discuss your guesses together on voice/call.</p>
+            </div>
+          `}
+          ${isHost && !revealed ? `<button id="revealBtn" class="btn-primary btn-sm">End Round & Reveal</button>` : ""}
+        `;
+        if ($("revealBtn")) {
+          $("revealBtn").onclick = () => channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+        }
+        if (!revealed) {
+          startTimer(45, (s) => { if ($("liveTimer")) $("liveTimer").textContent = `${s}s`; }, () => {
+            if (isHost) channel.send({ type: "broadcast", event: "round_reveal", payload: {} });
+          });
+        }
+      }
+    }
+
+    // Wire UI Events
+    $("createBtn").onclick = () => {
+      const code = $("roomCodeInput").value.trim() || genCode();
+      connectRoom(code, true);
+    };
+    $("joinBtn").onclick = () => {
+      const code = $("roomCodeInput").value.trim();
+      if (!code) return toast("Enter a Room Code to join");
+      connectRoom(code, false);
+    };
+    $("startRoundBtn").onclick = startRound;
+    $("resetScoresBtn").onclick = () => {
+      if (isHost && channel) channel.send({ type: "broadcast", event: "score_reset", payload: {} });
+    };
+    $("copyLinkBtn").onclick = () => {
+      const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+      navigator.clipboard?.writeText(url).then(() => toast("Invite link copied!")).catch(() => toast(url));
+    };
+    $("leaveBtn").onclick = async () => {
+      if (channel) { await channel.untrack(); await supabase.removeChannel(channel); channel = null; }
+      clearInterval(timerInterval);
+      $("roomShell").classList.add("hidden");
+      $("lobbyEntry").classList.remove("hidden");
+      $("leaveBtn").classList.add("hidden");
+      setStatus("off", "Disconnected");
+    };
+    $("langBtn").onclick = () => { lang = lang === "en" ? "ne" : "en"; updateI18n(); };
+    $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "🔊 SFX" : "🔇 Muted"; };
+
+    document.querySelectorAll(".mode-card").forEach((btn) => {
+      btn.onclick = () => {
+        if (!isHost) return toast("Only the host can switch modes");
+        selectedMode = btn.dataset.mode;
+        document.querySelectorAll(".mode-card").forEach((b) => b.classList.toggle("active", b === btn));
+        channel?.send({ type: "broadcast", event: "mode_change", payload: { mode: selectedMode } });
+      };
+    });
+
+    // Auto-fill room code from ?room=CODE
+    const params = new URLSearchParams(location.search);
+    if (params.get("room")) {
+      $("roomCodeInput").value = params.get("room").toUpperCase();
+    }
+    updateI18n();
+  </script>
+</body>
+</html>
